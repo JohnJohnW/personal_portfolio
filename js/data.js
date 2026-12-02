@@ -74,7 +74,10 @@ export const projects = [
     sketch: "program",
     year: 2026,
     desc: "An AI governance, risk and compliance officer for small Australian law firms facing the AML/CTF Tranche 2 reforms. It builds and keeps up the firm's AML/CTF program (the ML/TF risk assessment and the policies), runs customer due diligence before the firm acts, watches for suspicious activity, drafts the reports AUSTRAC requires, schedules the independent evaluation and keeps audit-ready records. The AI drafts and a person approves. A FastAPI engine on PostgreSQL with row-level security enforced per firm, a Next.js operator interface, and a provider-agnostic AI layer.",
-    links: [{ label: "repo", href: "https://github.com/JohnJohnW/onus" }],
+    links: [
+      { label: "live", href: "https://onus-web.vercel.app/" },
+      { label: "repo", href: "https://github.com/JohnJohnW/onus" },
+    ],
     stack: ["FastAPI", "PostgreSQL", "Row-level security", "Next.js", "AI agents", "AML/CTF"],
   },
   {

@@ -186,6 +186,7 @@
       FastAPI / PostgreSQL / Row-level security / Next.js / AI agents /
       AML/CTF
 
+      live site   https://onus-web.vercel.app/
       source      https://github.com/JohnJohnW/onus
 
   06  STRATUM                                                         2026
