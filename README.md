@@ -23,7 +23,9 @@ follows your cursor. Hold the mouse button and it closes its gripper on whatever
 is under it, and letting go drops or throws it. On a phone, tap something and
 the arm goes and picks it up, then tap anywhere else and it carries it there and
 puts it down. The ball bounces, the ring rolls, and the steel block lands dead
-and makes the arm slower while it is carrying it.
+and makes the arm slower while it is carrying it. An Android phone buzzes as
+the hand takes hold, lets go, and as things land. An iPhone has no vibration
+for a page to use, but it gives a tick for each tap.
 
 ## How a figure gets printed
 
@@ -124,8 +126,8 @@ changing the content.
 | key | does |
 | --- | --- |
 | `R` | cycle the characters: shape, standard, letters, sharp, binary, dither |
-| `I` | invert the colours |
-| `S` | sound on or off |
+| `I` | invert the colours, spreading out from the cursor |
+| `S` | sound, and on a phone vibration, on or off |
 
 The same three are in the bar along the bottom of the page. Sound needs one
 click or key press first, because browsers insist.
@@ -163,6 +165,7 @@ are ES modules.
  |   |-- lab.js         the security lab replay, loaded when it is opened
  |   `-- sound.js       how they ring, and the thud of things landing
  |-- text/build.mjs     writes john.txt and llms.txt from the content
+ |-- fonts/             Departure Mono, the pixel face for the small print
  `-- readme/            the pictures on this page and the script that makes them
 ```
 
@@ -183,6 +186,12 @@ raymarches the arm and turns each frame into characters, and it runs the name
 plate into a grid of text the same way. The chimes are the one cheat: here
 they only sway, where the real ones have physics. Serve the repo, open that
 page, and save what it gives you.
+
+## Credits
+
+The labels, the status bar and the board are set in
+[Departure Mono](https://departuremono.com) by Helena Zhang, under the SIL Open
+Font License, which is in `fonts/`. The rest of the text is IBM Plex.
 
 ## Deploy
 
