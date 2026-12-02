@@ -50,6 +50,14 @@ body {
   color: var(--bg);
 }
 
+/* Inverting the colours is a wipe: the new scheme grows out of the pointer
+   in a circle (the animation itself is in main.js). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 a {
   color: var(--fg);
   text-decoration: underline;
@@ -317,6 +325,37 @@ canvas {
   text-transform: uppercase;
 }
 
+/* The big headings sit on their cap height and baseline rather than the
+   font's line box, so they line up with the grid around them. */
+@supports (text-box: trim-both cap alphabetic) {
+  .sec-head h2 {
+    margin: 18px 0 20px;
+    text-box: trim-both cap alphabetic;
+  }
+}
+
+/* and they settle into place as they scroll up the screen */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sec-head h2 {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0.15;
+    letter-spacing: 0.1em;
+  }
+  to {
+    opacity: 1;
+    letter-spacing: -0.055em;
+  }
+}
+
 .sec-note {
   max-width: var(--measure);
   color: var(--dim);
@@ -380,6 +419,25 @@ canvas {
   border: 1px solid var(--line);
   color: var(--dim);
   font: 400 12px/1.4 var(--mono);
+}
+
+/* Each tag comes in a beat after the one before it, the first time its
+   project is seen. sibling-index() does the counting, so nothing is staggered
+   by hand and a browser without it simply shows the tags. */
+@supports (transition-delay: calc(sibling-index() * 1ms)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .project .tags li {
+      opacity: 0;
+      translate: 0 5px;
+      transition: opacity 0.3s, translate 0.3s;
+      transition-delay: calc(sibling-index() * 45ms);
+    }
+
+    .project.seen .tags li {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
 }
 
 .p-links {

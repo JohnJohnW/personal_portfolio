@@ -1,5 +1,5 @@
 import { me, projects, experience, education, certs, toolkit, chimes, horizon } from "./data.js";
-import { settings, set, watch, RAMPS } from "./glyph.js";
+import { settings, set, watch, mouse, RAMPS } from "./glyph.js";
 import { plate } from "./plate.js";
 import { strands } from "./strands.js";
 import { sketch } from "./sketches.js";
@@ -219,6 +219,19 @@ function chrome() {
     { threshold: 0.6 }
   );
   $$("[data-scramble]").forEach((h) => heads.observe(h));
+
+  // a project's tags come in one after another the first time it is seen
+  const cards = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add("seen");
+        cards.unobserve(e.target);
+      }
+    },
+    { threshold: 0.25 }
+  );
+  $$("#project-list .project").forEach((li) => cards.observe(li));
 }
 
 function controls() {
@@ -226,7 +239,7 @@ function controls() {
   const names = Object.keys(RAMPS);
   const actions = {
     ramp: () => set("ramp", names[(names.indexOf(settings.ramp) + 1) % names.length]),
-    light: () => set("light", !settings.light),
+    light: invert,
     sound: () => set("sound", !settings.sound),
   };
 
@@ -247,6 +260,28 @@ function controls() {
     else if (k === "i") actions.light();
     else if (k === "s") actions.sound();
   });
+}
+
+// Inverting the colours wipes the new scheme out in a circle from wherever the
+// pointer is, where the browser can do view transitions. Elsewhere, or with
+// reduced motion, it just switches.
+function invert() {
+  const flip = () => set("light", !settings.light);
+  if (!document.startViewTransition || still) return flip();
+  const x = mouse.x > -1e3 ? mouse.x : innerWidth / 2;
+  const y = mouse.x > -1e3 ? mouse.y : innerHeight / 2;
+  // No waiting for the figures to repaint in the new ink: the browser draws no
+  // frames until this returns, and the new view is live, so they repaint in it.
+  const t = document.startViewTransition(flip);
+  t.ready
+    .then(() => {
+      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 700, easing: "cubic-bezier(0.65, 0, 0.35, 1)", pseudoElement: "::view-transition-new(root)" }
+      );
+    })
+    .catch(() => {});
 }
 
 function contact() {
