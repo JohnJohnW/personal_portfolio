@@ -828,6 +828,24 @@ canvas {
   font-style: normal;
 }
 
+/* the site again for a terminal, on a line of its own */
+.curl {
+  flex-basis: 100%;
+  color: var(--faint);
+}
+
+.curl a {
+  color: var(--text);
+}
+
+.curl-note {
+  margin-left: 2ch;
+}
+
+.curl-note::before {
+  content: "# ";
+}
+
 /* a spider lets itself down from the footer's top edge and climbs back */
 .web {
   position: absolute;

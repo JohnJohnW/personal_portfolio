@@ -79,7 +79,26 @@ of ones and zeroes.
  the chimes    the toolkit, translated into Chinese, hanging off a rail at the
                foot of the page. each thread is a verlet chain with a character
                per node. the cursor and the wind push them about and they ring.
+
+ the replay    mandate's security lab, played back on its card like a terminal.
+               fourteen attacks, each tried against four setups from no guards
+               to the full product, with the two on-chain reverts linked.
+
+ the board     deadlines i am watching, counted down in brisbane time like a
+               departures board. a date stays up for a few weeks once it has
+               passed, then drops off.
 ```
+
+## In a terminal
+
+```
+curl -sL johnjohnw.github.io/personal_portfolio/john.txt
+```
+
+The whole site again as plain text, name and all, 74 columns wide. There is an
+`llms.txt` next to it for anything that reads sites on someone's behalf. Both
+are written from `js/data.js` by `node text/build.mjs`, so run that after
+changing the content.
 
 <p align="center">
   <img src="readme/chimes.svg" width="100%" alt="Chinese characters hanging on threads like wind chimes, swaying">
@@ -126,7 +145,9 @@ are ES modules.
  |   |-- name.js        the name in the hero
  |   |-- sketches.js    one small drawing per project
  |   |-- strands.js     the wind chimes
+ |   |-- lab.js         the security lab replay, loaded when it is opened
  |   `-- sound.js       how they ring, and the thud of things landing
+ |-- text/build.mjs     writes john.txt and llms.txt from the content
  `-- readme/            the pictures on this page and the script that makes them
 ```
 
