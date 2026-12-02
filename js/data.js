@@ -62,6 +62,22 @@ export const projects = [
     stack: ["Next.js", "React", "Tailwind CSS"],
   },
   {
+    title: "Doomstadt",
+    sketch: "digest",
+    year: 2026,
+    desc: "A personal, local-first intelligence digest. Every day, week and month it reads primary sources and writes a briefing that keeps sourced fact, reported claim and its own judgment apart, states probability and confidence on a fixed scale borrowed from intelligence tradecraft instead of vague qualifiers, and carries a ledger of what it has already covered so each run builds on the last. Two passes per run, one to collect and one to argue against the draft, under a hard budget. A command-line program run by the operating system's scheduler, with everything kept in plain files on the machine.",
+    links: [{ label: "repo", href: "https://github.com/JohnJohnW/doomstadt" }],
+    stack: ["Node.js", "AI agents", "Web search", "RSS", "OSINT", "Tradecraft"],
+  },
+  {
+    title: "Onus",
+    sketch: "program",
+    year: 2026,
+    desc: "An AI governance, risk and compliance officer for small Australian law firms facing the AML/CTF Tranche 2 reforms. It builds and keeps up the firm's AML/CTF program (the ML/TF risk assessment and the policies), runs customer due diligence before the firm acts, watches for suspicious activity, drafts the reports AUSTRAC requires, schedules the independent evaluation and keeps audit-ready records. The AI drafts and a person approves. A FastAPI engine on PostgreSQL with row-level security enforced per firm, a Next.js operator interface, and a provider-agnostic AI layer.",
+    links: [{ label: "repo", href: "https://github.com/JohnJohnW/onus" }],
+    stack: ["FastAPI", "PostgreSQL", "Row-level security", "Next.js", "AI agents", "AML/CTF"],
+  },
+  {
     title: "STRATUM",
     sketch: "graph",
     year: 2026,
@@ -109,6 +125,14 @@ export const projects = [
     desc: "Tanda GenAI Hackathon project: Tinder-style dog matching app for breeding. Features swipe-based matching, real-time chat, and AI-powered profile creation to help dog owners find compatible breeding partners.",
     links: [{ label: "repo", href: "https://github.com/mrjwei/paw-or-naw" }],
     stack: ["Next.js", "TypeScript", "ElevenLabs Agents", "ByteDance Seedream 4"],
+  },
+  {
+    title: "Chameleon",
+    sketch: "osint",
+    year: 2025,
+    desc: "A local-first OSINT toolkit as a desktop app, for investigators, security researchers and legal teams. Eight tools behind one interface: Maigret for a username across 2,000+ sites, ExifTool for metadata, TheHarvester for emails, subdomains and hosts, WHOIS, Holehe for which sites an email is registered on, reverse image search across Google Lens, Yandex and TinEye, IP and coordinate geolocation, and a local Ollama model to correlate what they find. Nothing leaves the machine and no API keys are needed.",
+    links: [{ label: "repo", href: "https://github.com/JohnJohnW/chameleon" }],
+    stack: ["Electron", "React", "Python", "OSINT", "Ollama"],
   },
   {
     title: "LegalEase",
@@ -170,7 +194,7 @@ export const projects = [
     year: 2025,
     desc: "Compliance reference for Australian telecommunications businesses, from carriers and carriage service providers to ISPs, VoIP providers, MVNOs and resellers. A short assessment places a business in one or more of eight types drawn from the Telecommunications Act, then maps it to the obligations that apply across 16 compliance areas, each with checklists and citations.",
     links: [
-      { label: "live", href: "https://johnjohnw.github.io/telcom_compliance/" },
+      { label: "live", href: "https://telcom-compliance.vercel.app/" },
       { label: "repo", href: "https://github.com/JohnJohnW/telcom_compliance" },
     ],
     stack: ["Next.js", "TypeScript", "Telecommunications Act", "Compliance"],

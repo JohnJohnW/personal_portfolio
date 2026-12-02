@@ -127,6 +127,72 @@ const SKETCHES = {
     s.put(2, 10, "! undisclosed beneficial owner", hot);
   },
 
+  // a matter going through due diligence, until something looks like
+  // structuring and a report gets drafted for a person to approve
+  program(s, t) {
+    const step = cycle(t, 0.45, 7);
+    s.put(0, 0, "matter 0417  ACME HOLDINGS PTY LTD", 0.9);
+    const checks = [
+      ["identity verified", "DVS"],
+      ["beneficial owners", "3 of 3"],
+      ["source of funds", "bank stmts"],
+      ["ML/TF risk rating", "HIGH"],
+    ];
+    checks.forEach(([what, note], i) => {
+      const done = step > i;
+      const busy = step === i;
+      s.put(0, 2 + i, busy ? "[~]" : done ? "[x]" : "[ ]", done ? 1 : busy ? blink(t, 3) : 0.35);
+      s.put(4, 2 + i, what, done || busy ? 0.85 : 0.4);
+      if (done) s.put(34, 2 + i, note, i === 3 ? 1 : 0.6);
+    });
+    if (step >= 4) s.put(0, 7, "! 3 cash deposits of $9,800 in 6 days", blink(t, 2.4));
+    if (step >= 5) s.put(0, 9, "draft SMR for AUSTRAC .....", 0.8);
+    if (step === 5) s.put(28, 9, "[ approve ]", blink(t, 2));
+    if (step === 6) s.put(28, 9, "approved, lodged", 1);
+    s.put(0, 11, "the AI drafts, a person approves", 0.4);
+  },
+
+  // the daily briefing: what is sourced, what is only claimed, and the
+  // judgment kept apart from both, in tradecraft's own words
+  digest(s, t) {
+    const step = cycle(t, 0.5, 6);
+    const run = 140 + (Math.floor(t * 0.5 / 6) % 60);
+    s.put(0, 0, `DAILY BRIEF   run ${run}`, 0.9);
+    s.put(28, 0, step < 3 ? "pass 1 collect" : "pass 2 review", blink(t, 1.2));
+    const lines = [
+      ["FACT ", "port closed, 2 sources", "sourced"],
+      ["CLAIM", "\"talks collapsed\", 1 outlet", "claimed"],
+      ["JUDGE", "likely (55-80%), moderate conf.", ""],
+    ];
+    lines.forEach(([tag, text, mark], i) => {
+      if (step < i + 1) return;
+      s.put(0, 2 + i * 2, tag, 1);
+      s.put(7, 2 + i * 2, text, 0.75);
+      if (mark) s.put(37, 2 + i * 2, `[${mark}]`, i === 0 ? 0.9 : 0.5);
+    });
+    if (step >= 4) s.put(0, 9, "ledger  +1 thread since 28 Nov, 3 open", 0.6);
+    s.put(0, 11, "local first, on a schedule, under budget", 0.35);
+  },
+
+  // a username run past one site after another
+  osint(s, t) {
+    const sites = ["github", "reddit", "steam", "keybase", "gravatar", "mastodon", "pastebin"];
+    const hits = [1, 1, 0, 1, 1, 0, 1];
+    const at = cycle(t, 1.6, sites.length + 4);
+    s.put(0, 0, "maigret  @harbour_lights", 0.9);
+    sites.forEach((site, i) => {
+      if (i > at) return;
+      const now = i === at;
+      s.put(0, 2 + i, (site + " ").padEnd(16, "."), now ? 1 : 0.55);
+      s.put(17, 2 + i, now ? "..." : hits[i] ? "found" : "-", now ? blink(t, 4) : hits[i] ? 0.9 : 0.35);
+    });
+    const found = hits.slice(0, Math.min(at, sites.length)).reduce((a, b) => a + b, 0);
+    s.put(26, 2, `checked ${Math.min(at, sites.length) * 171 + 96}`, 0.6);
+    s.put(26, 3, `of 2,000+ sites`, 0.4);
+    s.put(26, 5, `found ${found}`, 1);
+    s.put(0, 10, "exif  GPS -27.47, 153.02   Canon EOS R6", 0.5);
+  },
+
   // controls being ticked off against each framework
   audit(s, t) {
     const names = ["ISO 27001", "SOC 2", "NIST CSF", "Essential 8", "PCI DSS"];
