@@ -31,30 +31,45 @@ and makes the arm slower while it is carrying it.
                                +-------------------------------+
   js/scenes.js                 |  pass 1                       |
   a signed distance field      |  raymarch the figure into a   |
-  for each figure, and the --> |  small texture, 2 x 2 samples |
+  for each figure, and the --> |  small texture, 2 x 3 samples |
   maths that moves it          |  to every character cell      |
                                +---------------+---------------+
                                                |
                                                v
+                               +-------------------------------+
+  js/glyph.js                  |  pass 2                       |
+  the ramp, and how much ink   |  one pixel per cell decides   |
+  each character puts in six   |  its character: by shape where|
+  parts of its cell        --> |  an edge runs through it, by  |
+                               |  brightness everywhere else   |
+                               +---------------+---------------+
+                                               |
+                                               v
                                +-------------------------------+       =xo@@@@#xx
-  js/glyph.js                  |  pass 2                       |      HMMMMMMM@MHH
-  the ramp, and a sheet of     |  one point sprite per cell    |      @MMMMMMMH000
-  glyphs cut from the page --> |  reads how bright the texture | -->  oMMMMMMMSxxx
-  font                         |  is there and picks a glyph   |       ~x@#MMMOoo+
+                               |  pass 3                       |      HMMMMMMM@MHH
+  a sheet of glyphs cut from   |  one point sprite per cell    |      @MMMMMMMH000
+  the page font            --> |  draws that character, pushed | -->  oMMMMMMMSxxx
+                               |  about by the cursor          |       ~x@#MMMOoo+
                                +-------------------------------+
 ```
 
-Both passes stay on the GPU. Nothing is read back, so a frame costs the main
-thread next to nothing.
+All three passes stay on the GPU. Nothing is read back, so a frame costs the
+main thread next to nothing.
 
-The ramp is the whole palette. Twenty characters, thinnest to densest:
+Picking a character by brightness alone treats it as a grey pixel, and edges
+come out soft. Pass 2 follows Alex Harri's "ASCII characters are not pixels":
+it compares the six samples in a cell with where each character actually puts
+its ink, so the edge of a link prints as `[` or `|` or `/` instead of a
+mid-grey `+`. Cells with no edge through them keep the ramp, twenty
+characters, thinnest to densest:
 
 ```
  dark   .`,:;-~=+*ox0OSH#M@   light
 ```
 
-Press `R` on the site to swap it for a longer one, a sharper one, or one made
-of ones and zeroes.
+Press `R` on the site to drop the shape matching and use the ramp alone, swap
+it for a longer one, a sharper one, or one made of ones and zeroes, or break a
+short one up with an ordered dither, like an old 1-bit screen.
 
 ## What is on the page
 
@@ -108,7 +123,7 @@ changing the content.
 
 | key | does |
 | --- | --- |
-| `R` | cycle the ramp: standard, letters, sharp, binary |
+| `R` | cycle the characters: shape, standard, letters, sharp, binary, dither |
 | `I` | invert the colours |
 | `S` | sound on or off |
 
