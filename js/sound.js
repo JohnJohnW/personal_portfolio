@@ -69,6 +69,22 @@ export function thud(mass, speed) {
   osc.stop(now + last + 0.02);
 }
 
+// A dry click for each line the security lab prints, like a teletype. It goes
+// straight out, past the delays, or a fast run of them turns to mush.
+export function tick(level = 1) {
+  if (!settings.sound || !ac || ac.state !== "running") return;
+  const now = ac.currentTime;
+  const osc = ac.createOscillator();
+  const env = ac.createGain();
+  osc.type = "square";
+  osc.frequency.value = 1700 + Math.random() * 500;
+  env.gain.setValueAtTime(0.025 * level, now);
+  env.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+  osc.connect(env).connect(ac.destination);
+  osc.start(now);
+  osc.stop(now + 0.03);
+}
+
 export function chime(length, force = 0.5) {
   if (!settings.sound || !ac || ac.state !== "running" || voices > 36) return;
   const f = SCALE[Math.min(SCALE.length - 1, Math.max(0, Math.round((length - 5) / 2)))];
