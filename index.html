@@ -10,9 +10,11 @@
   <meta property="og:description" content="Cyber security, software and automation. Brisbane, Australia.">
   <meta property="og:type" content="website">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="text/plain" href="john.txt" title="The whole site as plain text">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="preload" href="fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <!-- the web fonts load on the side, so they never hold up the first paint -->
   <link rel="stylesheet" id="fonts" href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" media="print" onload="this.media='all'">
   <link rel="modulepreload" href="js/main.js">
@@ -75,6 +77,11 @@
           <h3 class="label">Certification</h3>
           <ul class="roles" id="certs"></ul>
         </div>
+      </div>
+      <div class="horizon">
+        <h3 class="label">On the horizon</h3>
+        <p class="h-note">Deadlines I am keeping an eye on, counted down in Brisbane time.</p>
+        <ol class="board" id="horizon"></ol>
       </div>
     </section>
 
@@ -143,19 +150,20 @@
     <span>&copy; <span id="year">2026</span> John Wynter</span>
     <span class="quote">"With great power comes great responsibility." <i>Spider-Man</i></span>
     <a href="#top">Back to top</a>
+    <p class="curl"><span aria-hidden="true">$ </span>curl -sL <a href="john.txt">johnjohnw.github.io/<wbr>personal_portfolio/<wbr>john.txt</a> <span class="curl-note">the whole site, as plain text</span></p>
   </footer>
 
   <div class="bar">
     <span class="bar-pos" id="pos" aria-hidden="true">col 000 row 000</span>
     <span class="bar-sec" id="where" aria-hidden="true">00 top</span>
     <span class="bar-keys">
-      <button type="button" data-set="ramp" title="Change the character set (R)">ramp: <b>standard</b></button>
+      <button type="button" data-set="ramp" title="Change the character set (R)">ramp: <b>shape</b></button>
       <button type="button" data-set="light" title="Invert the colours (I)">invert: <b>off</b></button>
-      <button type="button" data-set="sound" title="Sound on or off (S)">sound: <b>on</b></button>
+      <button type="button" data-set="sound" title="Sound, and on a phone vibration, on or off (S)">sound: <b>on</b></button>
     </span>
   </div>
 
-  <noscript><p class="noscript">This page needs JavaScript to fill in its content. The short version: John Wynter, Law and IT at QUT, johnwynter55893@outlook.com, github.com/JohnJohnW.</p></noscript>
+  <noscript><p class="noscript">This page needs JavaScript to fill in its content. The short version: John Wynter, Law and IT at QUT, johnwynter55893@outlook.com, github.com/JohnJohnW. All of it is also in <a href="john.txt">plain text</a>.</p></noscript>
 
   <script type="module" src="js/main.js"></script>
 </body>

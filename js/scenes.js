@@ -30,8 +30,13 @@ function limb(start, angles, lengths, radii, blend) {
   return parts.reduce((all, part) => (blend ? `smin(${all}, ${part}, ${num(blend)})` : `min(${all}, ${part})`));
 }
 
+// how many samples each character cell gets in the scene's texture, across
+// and down (plate.js renders at this rate, and shape matching reads them)
+export const SAMPLES = [2, 3];
+
 export const HEAD = `
 precision highp float;
+#define SY ${SAMPLES[1]}.0
 uniform vec2 uRes;
 uniform float uAspect, uFit, uTime, uAmt;
 uniform vec2 uLook;
@@ -88,7 +93,7 @@ void main() {
   // height FLAT falls exactly between two rows of characters, and whatever
   // stands on it prints with a clean bottom edge.
   float at = ((FLAT - TARGET.y) / (HALF * uFit) + 1.0) * 0.5 * uRes.y;
-  uv.y += (at - 2.0 * floor(at * 0.5)) * 2.0 * uFit / uRes.y;
+  uv.y += (at - SY * floor(at / SY)) * 2.0 * uFit / uRes.y;
   ro += (uv.x * rt + uv.y * up) * HALF;
   vec3 rd = normalize(fw + vec3(0.0, 0.0001, 0.0));
 #else
@@ -194,7 +199,7 @@ void prep() {
   across = vec2(-reach.y, reach.x);
   jaw = 0.05 + 0.15 * uPose.z;
   // how tall one row of characters is in the scene
-  row = 4.0 * HALF * uFit / uRes.y;
+  row = 2.0 * SY * HALF * uFit / uRes.y;
   tumble = vec2(cos(uObj[0].z), sin(uObj[0].z));
   roll = vec2(cos(uObj[2].z), sin(uObj[2].z));
 }

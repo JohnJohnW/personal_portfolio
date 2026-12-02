@@ -1,5 +1,5 @@
-import { me, projects, experience, education, certs, toolkit, chimes } from "./data.js";
-import { settings, set, watch, RAMPS } from "./glyph.js";
+import { me, projects, experience, education, certs, toolkit, chimes, horizon } from "./data.js";
+import { settings, set, watch, mouse, RAMPS } from "./glyph.js";
 import { plate } from "./plate.js";
 import { strands } from "./strands.js";
 import { sketch } from "./sketches.js";
@@ -41,9 +41,13 @@ function scramble(el) {
 
 function project(p, i) {
   const tags = p.stack.length ? `<ul class="tags">${p.stack.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : "";
-  const links = p.links.length
-    ? `<p class="p-links">${p.links.map((l) => `<a href="${l.href}"${ext(l.href)}>${LINK_NAMES[l.label] || l.label}</a>`).join("")}</p>`
-    : "";
+  // a project with a security lab gets a button that plays the lab's run back
+  const replay = p.lab ? `<button class="p-replay" type="button" aria-expanded="false" aria-controls="lab-${i}">Replay the attacks</button>` : "";
+  const links =
+    p.links.length || replay
+      ? `<p class="p-links">${p.links.map((l) => `<a href="${l.href}"${ext(l.href)}>${LINK_NAMES[l.label] || l.label}</a>`).join("")}${replay}</p>`
+      : "";
+  const lab = p.lab ? `<div class="lab" id="lab-${i}" role="region" aria-label="Security lab replay" tabindex="0" hidden></div>` : "";
   return `<li class="project"${i >= SHOWN ? " hidden" : ""}>
 <p class="p-no">${pad(i + 1)}</p>
 <div>
@@ -51,6 +55,7 @@ function project(p, i) {
 <p class="p-desc">${esc(p.desc)}</p>
 ${tags}
 ${links}
+${lab}
 </div>
 <canvas class="plot" data-kind="${p.sketch}" aria-hidden="true"></canvas>
 </li>`;
@@ -81,6 +86,18 @@ function render() {
   $("#project-list").innerHTML = projects.map(project).join("");
   for (const li of $$("#project-list .project")) {
     li.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && scramble($(".p-title", li)));
+  }
+  for (const b of $$(".p-replay")) {
+    const box = document.getElementById(b.getAttribute("aria-controls"));
+    const lab = projects[Number(box.id.slice(4))].lab;
+    b.addEventListener("click", async () => {
+      const open = box.hidden;
+      box.hidden = !open;
+      b.setAttribute("aria-expanded", open);
+      b.textContent = open ? "Hide the replay" : "Replay the attacks";
+      if (open) (await import("./lab.js")).replay(box, lab, still);
+      else box.stop?.();
+    });
   }
 
   const more = $("#more");
@@ -127,7 +144,30 @@ function render() {
     })
     .join("");
 
+  board();
+
   $("#year").textContent = new Date().getFullYear();
+}
+
+// Whole days from today in Brisbane to each date on the board. A date stays up
+// for a few weeks once it has passed, then drops off.
+function board() {
+  const today = Date.parse(new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Brisbane" }).format(new Date()));
+  const day = new Intl.DateTimeFormat("en-AU", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
+  const rows = horizon
+    .map((h) => ({ ...h, left: Math.round((Date.parse(h.when) - today) / 864e5) }))
+    .filter((h) => h.left > -42)
+    .sort((a, b) => a.left - b.left);
+  if (!rows.length) return ($(".horizon").hidden = true);
+  $("#horizon").innerHTML = rows
+    .map((h) => {
+      const left =
+        h.left > 0
+          ? `<b data-scramble>${h.left}</b> ${h.left === 1 ? "day" : "days"}`
+          : `<b>${h.left === 0 ? "today" : "in force"}</b>`;
+      return `<li><a href="${h.href}"${ext(h.href)}><span class="h-left">${left}</span><time datetime="${h.when}">${day.format(Date.parse(h.when))}</time><span class="h-what">${esc(h.what)}</span></a></li>`;
+    })
+    .join("");
 }
 
 function chrome() {
@@ -179,6 +219,19 @@ function chrome() {
     { threshold: 0.6 }
   );
   $$("[data-scramble]").forEach((h) => heads.observe(h));
+
+  // a project's tags come in one after another the first time it is seen
+  const cards = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add("seen");
+        cards.unobserve(e.target);
+      }
+    },
+    { threshold: 0.25 }
+  );
+  $$("#project-list .project").forEach((li) => cards.observe(li));
 }
 
 function controls() {
@@ -186,7 +239,7 @@ function controls() {
   const names = Object.keys(RAMPS);
   const actions = {
     ramp: () => set("ramp", names[(names.indexOf(settings.ramp) + 1) % names.length]),
-    light: () => set("light", !settings.light),
+    light: invert,
     sound: () => set("sound", !settings.sound),
   };
 
@@ -207,6 +260,28 @@ function controls() {
     else if (k === "i") actions.light();
     else if (k === "s") actions.sound();
   });
+}
+
+// Inverting the colours wipes the new scheme out in a circle from wherever the
+// pointer is, where the browser can do view transitions. Elsewhere, or with
+// reduced motion, it just switches.
+function invert() {
+  const flip = () => set("light", !settings.light);
+  if (!document.startViewTransition || still) return flip();
+  const x = mouse.x > -1e3 ? mouse.x : innerWidth / 2;
+  const y = mouse.x > -1e3 ? mouse.y : innerHeight / 2;
+  // No waiting for the figures to repaint in the new ink: the browser draws no
+  // frames until this returns, and the new view is live, so they repaint in it.
+  const t = document.startViewTransition(flip);
+  t.ready
+    .then(() => {
+      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 700, easing: "cubic-bezier(0.65, 0, 0.35, 1)", pseudoElement: "::view-transition-new(root)" }
+      );
+    })
+    .catch(() => {});
 }
 
 function contact() {

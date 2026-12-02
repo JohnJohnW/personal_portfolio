@@ -1,12 +1,14 @@
-import { grid, idx, mouse, rampTable, watch, prng, clamp } from "./glyph.js";
-import { HEAD, TAIL, SCENES } from "./scenes.js";
-import { thud } from "./sound.js";
+import { grid, idx, mouse, rampTable, rampMode, shapeVectors, SHAPES, RAMPS, settings, watch, prng, clamp } from "./glyph.js";
+import { HEAD, TAIL, SCENES, SAMPLES } from "./scenes.js";
+import { thud, feel, tapped } from "./sound.js";
 
 // A plate is one figure printed in characters. It all happens on the GPU:
-//   1. the scene's shader raymarches the figure into a small texture,
-//      two samples per character cell each way
-//   2. one point sprite per cell reads its brightness from that texture,
-//      picks a glyph off the ramp and draws it, shoved about by the cursor
+//   1. the scene's shader raymarches the figure into a small texture, two
+//      samples across and three down for every character cell
+//   2. one pass over the cells decides each one's character: by brightness
+//      off the ramp, or by which character's shape best fits the six samples
+//   3. one point sprite per cell draws that character, shoved about by the
+//      cursor
 // Nothing is read back to js, so a frame costs the main thread next to nothing.
 
 const LENS = 86;
@@ -14,7 +16,75 @@ const LENS = 86;
 const INTRO = 1.1;
 const DUST = [".", ",", ":", "`", "."].map(idx);
 const SCENE_UNIFORMS = ["uRes", "uAspect", "uFit", "uTime", "uAmt", "uLook", "uPose", "uObj"];
-const CELL_UNIFORMS = ["uGrid", "uOrigin", "uCell", "uView", "uDpr", "uSize", "uWide", "uSpread", "uFront", "uMouse", "uRing", "uLum", "uAtlas", "uRamp", "uGamma", "uGain", "uFade", "uTime", "uScan", "uInk"];
+const CELL_UNIFORMS = ["uGrid", "uOrigin", "uCell", "uView", "uDpr", "uSize", "uWide", "uSpread", "uFront", "uMouse", "uRing", "uMatch", "uAtlas", "uRamp", "uMode", "uFade", "uTime", "uScan", "uInk"];
+const MATCH_UNIFORMS = ["uLum", "uRamp", "uShapes", "uGrid", "uMode", "uGamma", "uGain", "uCount", "uSteps"];
+const [SX, SY] = SAMPLES;
+
+// Pass 2: what each cell prints. Out go its character (as an atlas index) and
+// its brightness. Shape matching follows Alex Harri's "ASCII characters are
+// not pixels": the six samples are compared with the six numbers that say
+// where each character puts its ink, after a contrast stretch that keeps an
+// edge crisp instead of letting it blur into a mid-grey character.
+const MATCH_FRAG = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform sampler2D uLum, uRamp, uShapes;
+uniform vec2 uGrid;
+uniform float uMode, uGamma, uGain, uCount, uSteps;
+
+float tone(vec2 texel) {
+  float l = texture2D(uLum, texel / (uGrid * vec2(${SX}.0, ${SY}.0))).r;
+  return min(1.0, pow(l, uGamma) * uGain);
+}
+
+float bayer2(vec2 p) {
+  p = mod(p, 2.0);
+  return p.x < 0.5 ? (p.y < 0.5 ? 0.0 : 3.0) : (p.y < 0.5 ? 2.0 : 1.0);
+}
+
+void main() {
+  vec2 cell = floor(gl_FragCoord.xy);
+  vec2 at = cell * vec2(${SX}.0, ${SY}.0) + 0.5;
+  // bottom row, middle row, top row; left then right
+  vec4 lo = vec4(tone(at), tone(at + vec2(1.0, 0.0)), tone(at + vec2(0.0, 1.0)), tone(at + vec2(1.0, 1.0)));
+  vec2 hi = vec2(tone(at + vec2(0.0, 2.0)), tone(at + vec2(1.0, 2.0)));
+  float l = (lo.x + lo.y + lo.z + lo.w + hi.x + hi.y) / 6.0;
+  float glyph = 0.0;
+  float top = max(max(max(lo.x, lo.y), max(lo.z, lo.w)), max(hi.x, hi.y));
+  float low = min(min(min(lo.x, lo.y), min(lo.z, lo.w)), min(hi.x, hi.y));
+  // Only a cell with an edge through it has a shape to match. An even one,
+  // like the inside of a link or the one-row bench, keeps the ramp, where
+  // shape alone would fill it with whatever character happens to be even.
+  if (uMode > 1.5 && top - low > 0.3 * top + 0.03) {
+    if (top > 0.0) {
+      lo = pow(lo / top, vec4(2.0)) * top;
+      hi = pow(hi / top, vec2(2.0)) * top;
+    }
+    float best = 1e9;
+    for (int i = 0; i < 64; i++) {
+      if (float(i) >= uCount) break;
+      float u = (float(i) + 0.5) / uCount;
+      vec4 a = texture2D(uShapes, vec2(u, 0.25));
+      vec4 b = texture2D(uShapes, vec2(u, 0.75));
+      vec4 da = lo - a;
+      vec2 db = hi - b.xy;
+      float d = dot(da, da) + dot(db, db);
+      if (d < best) {
+        best = d;
+        glyph = b.z * 255.0;
+      }
+    }
+  } else {
+    float q = l;
+    // a 4 x 4 ordered dither, a step of the ramp wide
+    if (uMode > 0.5 && uMode < 1.5) q = clamp(l + ((4.0 * bayer2(cell) + bayer2(floor(cell * 0.5))) / 16.0 - 0.47) / uSteps, 0.0, 1.0);
+    glyph = texture2D(uRamp, vec2(q * 0.998, 0.5)).r * 255.0;
+  }
+  gl_FragColor = vec4(glyph / 255.0, l, 0.0, 1.0);
+}`;
 
 const QUAD_VERT = "attribute vec4 a; void main() { gl_Position = vec4(a.xy, 0.0, 1.0); }";
 
@@ -72,8 +142,8 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform sampler2D uLum, uAtlas, uRamp;
-uniform float uWide, uGamma, uGain, uFade, uTime, uScan;
+uniform sampler2D uMatch, uAtlas, uRamp;
+uniform float uWide, uMode, uFade, uTime, uScan;
 uniform vec3 uInk;
 varying vec2 vUv;
 varying vec3 vCell;
@@ -81,18 +151,21 @@ varying vec3 vCell;
 void main() {
   float x = (gl_PointCoord.x - 0.5) / uWide;
   if (abs(x) > 0.5) discard;
-  float l = texture2D(uLum, vUv).r;
+  vec4 m = texture2D(uMatch, vUv);
+  float l = m.g;
   if (l < 0.02) discard;
-  l = min(1.0, pow(l, uGamma) * uGain);
+  float glyph = floor(m.r * 255.0 + 0.5);
   // a soft bright band travels down the figure
   float band = (vCell.z - uScan) / 60.0;
   l = min(1.0, l * (1.0 + 0.22 * exp(-band * band)));
+  // on a plain ramp the band brightens the characters as well as the ink
+  if (uMode < 0.5) glyph = floor(texture2D(uRamp, vec2(l * 0.998, 0.5)).r * 255.0 + 0.5);
   // loose characters flicker through whatever is near their own weight
   if (vCell.x > 0.5) {
     float r = fract(sin(dot(vec2(vCell.y, floor(uTime * 24.0)), vec2(12.9898, 78.233))) * 43758.5453);
     l = clamp(l + (r - 0.5) * 0.6, 0.06, 1.0);
+    glyph = floor(texture2D(uRamp, vec2(l * 0.998, 0.5)).r * 255.0 + 0.5);
   }
-  float glyph = floor(texture2D(uRamp, vec2(l * 0.998, 0.5)).r * 255.0 + 0.5);
   float alpha = texture2D(uAtlas, vec2((glyph + x + 0.5) / 95.0, gl_PointCoord.y)).a * (0.2 + 0.8 * l) * uFade;
   gl_FragColor = vec4(uInk * alpha, alpha);
 }`;
@@ -137,7 +210,10 @@ export function plate(canvas, name, opts = {}) {
   let clock = 0;
   let sceneProg = null;
   let cellProg = null;
+  let matchProg = null;
   let target = null;
+  let match = null;
+  let shapes = null;
   let cells = null;
   let ramp = null;
   let rampFor = "";
@@ -190,6 +266,7 @@ export function plate(canvas, name, opts = {}) {
     // both start building now so the figure is ready before it scrolls into view
     sceneProg = compile(QUAD_VERT, HEAD + scene.src + TAIL, SCENE_UNIFORMS);
     cellProg = compile(CELL_VERT, CELL_FRAG, CELL_UNIFORMS);
+    matchProg = compile(QUAD_VERT, MATCH_FRAG, MATCH_UNIFORMS);
     target = { tex: texture(1, gl.LINEAR), fbo: gl.createFramebuffer(), quad: gl.createBuffer() };
     gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target.tex, 0);
@@ -198,6 +275,11 @@ export function plate(canvas, name, opts = {}) {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 0, 3, -1, 0, 0, -1, 3, 0, 0]), gl.STATIC_DRAW);
     cells = gl.createBuffer();
     ramp = texture(2, gl.NEAREST);
+    shapes = { tex: texture(3, gl.NEAREST), count: 0 };
+    match = { tex: texture(4, gl.NEAREST), fbo: gl.createFramebuffer() };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, match.fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, match.tex, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
   function resize() {
@@ -223,10 +305,14 @@ export function plate(canvas, name, opts = {}) {
     cols = c;
     rows = r;
 
-    // the texture the scene renders into, two samples per cell each way
+    // the texture the scene renders into, SX x SY samples per cell, and the
+    // one holding each cell's character and brightness
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, target.tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, c * 2, r * 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, c * SX, r * SY, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.activeTexture(gl.TEXTURE4);
+    gl.bindTexture(gl.TEXTURE_2D, match.tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, c, r, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
 
     // one point per cell: where it is in the grid, and two random numbers
     const rnd = prng(c * 31 + r);
@@ -266,7 +352,7 @@ export function plate(canvas, name, opts = {}) {
     if (!gl) return;
     // The figure needs its shaders, and those can take a moment to compile.
     // Anything drawn over it, like the name, does not, so that goes up first.
-    const whole = ready(sceneProg) && ready(cellProg);
+    const whole = ready(sceneProg) && ready(cellProg) && ready(matchProg);
     if (!whole && !overlay) return;
     const dt = last < 0 ? 1 / 60 : Math.min(0.1, t - last);
     last = t;
@@ -295,15 +381,20 @@ export function plate(canvas, name, opts = {}) {
     lookY += (ty * scene.sway[1] - lookY) * ease;
     const want = !still && (onFigure || (pull && pull())) ? 1 : 0;
     amt += (want - amt) * Math.min(1, dt * 2.2);
+    // a finger driving the figure feels it take hold, let go, and things land
+    const felt = mouse.touch && over;
     if (scene.drive && whole) {
+      const had = drive.held;
       Object.assign(view, { wide: aspect * fit, tall: fit, u, v, over, down: mouse.down, touch: mouse.touch, taps: mouse.taps });
       pose = scene.drive(drive, tt, dt, view, still);
+      if (felt && drive.held !== had) feel(drive.held ? 14 : 8);
     }
 
     // things landing in the scene make a sound and kick up some grit
     if (drive.hits) {
       for (const [hx, hy, mass, speed] of drive.hits.splice(0)) {
         thud(mass, speed);
+        if (felt) feel(mass > 3 ? 40 : Math.round(6 + Math.min(1, speed / 6) * 8));
         const [du, dv] = project([hx, hy, 0]);
         const count = Math.min(10, Math.round(Math.sqrt(mass) * speed * 0.6));
         for (let i = 0; i < count; i++) {
@@ -338,11 +429,11 @@ export function plate(canvas, name, opts = {}) {
       // pass 1: the scene, into its texture
       gl.disable(gl.BLEND);
       gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo);
-      gl.viewport(0, 0, cols * 2, rows * 2);
+      gl.viewport(0, 0, cols * SX, rows * SY);
       gl.useProgram(sceneProg.p);
       gl.bindBuffer(gl.ARRAY_BUFFER, target.quad);
       gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
-      gl.uniform2f(sceneProg.uRes, cols * 2, rows * 2);
+      gl.uniform2f(sceneProg.uRes, cols * SX, rows * SY);
       gl.uniform1f(sceneProg.uAspect, aspect);
       gl.uniform1f(sceneProg.uFit, fit);
       gl.uniform1f(sceneProg.uTime, tt);
@@ -352,7 +443,7 @@ export function plate(canvas, name, opts = {}) {
       if (drive.objs) gl.uniform3fv(sceneProg.uObj, drive.objs);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-      // pass 2: one sprite per cell
+      // pass 2: each cell's character
       if (rampFor !== rampTable()) {
         rampFor = rampTable();
         const bytes = new Uint8Array(256 * 4);
@@ -361,6 +452,44 @@ export function plate(canvas, name, opts = {}) {
         gl.bindTexture(gl.TEXTURE_2D, ramp);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
       }
+      if (!shapes.count) {
+        // two texels per character: four of its six numbers, then the last
+        // two and where it sits on the glyph sheet
+        const vecs = shapeVectors();
+        const n = vecs.length;
+        const bytes = new Uint8Array(n * 2 * 4);
+        const byte = (v) => Math.round(clamp(v, 0, 1) * 255);
+        vecs.forEach((v, i) => {
+          bytes.set([byte(v[0]), byte(v[1]), byte(v[2]), byte(v[3])], i * 4);
+          bytes.set([byte(v[4]), byte(v[5]), idx(SHAPES[i]), 255], (n + i) * 4);
+        });
+        gl.activeTexture(gl.TEXTURE3);
+        gl.bindTexture(gl.TEXTURE_2D, shapes.tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+        shapes.count = n;
+      }
+      const mode = rampMode();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, match.fbo);
+      gl.viewport(0, 0, cols, rows);
+      gl.useProgram(matchProg.p);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, target.tex);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, ramp);
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindTexture(gl.TEXTURE_2D, shapes.tex);
+      gl.uniform1i(matchProg.uLum, 1);
+      gl.uniform1i(matchProg.uRamp, 2);
+      gl.uniform1i(matchProg.uShapes, 3);
+      gl.uniform2f(matchProg.uGrid, cols, rows);
+      gl.uniform1f(matchProg.uMode, mode);
+      gl.uniform1f(matchProg.uGamma, scene.gamma);
+      gl.uniform1f(matchProg.uGain, scene.gain);
+      gl.uniform1f(matchProg.uCount, shapes.count);
+      gl.uniform1f(matchProg.uSteps, RAMPS[settings.ramp].length);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      // pass 3: one sprite per cell
       const sheet = g.atlas();
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -370,10 +499,8 @@ export function plate(canvas, name, opts = {}) {
       gl.useProgram(cellProg.p);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, sheet.tex);
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, target.tex);
-      gl.activeTexture(gl.TEXTURE2);
-      gl.bindTexture(gl.TEXTURE_2D, ramp);
+      gl.activeTexture(gl.TEXTURE4);
+      gl.bindTexture(gl.TEXTURE_2D, match.tex);
       gl.bindBuffer(gl.ARRAY_BUFFER, cells);
       gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
       gl.uniform2f(cellProg.uGrid, cols, rows);
@@ -389,10 +516,9 @@ export function plate(canvas, name, opts = {}) {
       gl.uniform3f(cellProg.uMouse, mx, my, over && !scene.drive ? 1 : 0);
       gl.uniform3fv(cellProg.uRing, rings);
       gl.uniform1i(cellProg.uAtlas, 0);
-      gl.uniform1i(cellProg.uLum, 1);
+      gl.uniform1i(cellProg.uMatch, 4);
       gl.uniform1i(cellProg.uRamp, 2);
-      gl.uniform1f(cellProg.uGamma, scene.gamma);
-      gl.uniform1f(cellProg.uGain, scene.gain);
+      gl.uniform1f(cellProg.uMode, mode);
       gl.uniform1f(cellProg.uFade, fade);
       gl.uniform1f(cellProg.uTime, tt);
       gl.uniform1f(cellProg.uScan, (((tt * 0.14) % 1.6) - 0.3) * rows * ch + fy);
@@ -475,6 +601,20 @@ export function plate(canvas, name, opts = {}) {
     },
     { passive: true }
   );
+
+  // an iPhone can only give a tick while a tap is being handled, so a tap on
+  // a figure you drive gets one there and then
+  if (scene.drive) {
+    window.addEventListener(
+      "pointerup",
+      (e) => {
+        if (still || e.pointerType === "mouse" || !e.target.closest || e.target.closest("a, button, input, textarea, label")) return;
+        const r = canvas.getBoundingClientRect();
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) tapped();
+      },
+      { passive: true }
+    );
+  }
 
   watch(() => g.fit());
 

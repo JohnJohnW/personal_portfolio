@@ -4,14 +4,29 @@
 
 const FAMILY = '"IBM Plex Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace';
 
+// How the figures pick their characters. Most are ramps, thinnest to
+// densest, chosen by how bright a cell is. "shape" instead picks whichever
+// character's shape best matches what is in the cell (SHAPES below); it keeps
+// the standard ramp for anything that only knows brightness. "dither" breaks
+// a short ramp up with an ordered pattern, like an old 1-bit screen.
 export const RAMPS = {
+  shape: " .`,:;-~=+*ox0OSH#M@",
   standard: " .`,:;-~=+*ox0OSH#M@",
   letters: " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$",
   sharp: " .:-=+*#%@",
   binary: " .:;1010",
+  dither: " .:#",
 };
 
-export const settings = { ramp: "standard", light: false, sound: true };
+// 0: pick by brightness off the ramp, 1: the same through an ordered dither,
+// 2: match the shape
+export const rampMode = () => (settings.ramp === "shape" ? 2 : settings.ramp === "dither" ? 1 : 0);
+
+// The characters shape matching chooses from: mostly strokes that run in a
+// direction, plus a few round and dense ones for filled areas.
+export const SHAPES = " .,:;'`\"^~-_=+*/\\|()<>[]{}!ilt1rcvxzoO0#%@";
+
+export const settings = { ramp: "shape", light: false, sound: true };
 
 const FIRST = 32;
 const COUNT = 95;
@@ -56,6 +71,47 @@ export function shade(l) {
 }
 
 export const idx = (ch) => ch.charCodeAt(0) - FIRST;
+
+// Each character in SHAPES as six numbers: how much of each of six regions of
+// its cell it inks, two across and three down, counted from the bottom left
+// the way the GPU counts. Each region is scaled so the inkiest character there
+// reads 1. Worked out once, from the page's own font.
+let shapes = null;
+export function shapeVectors() {
+  if (shapes) return shapes;
+  const px = 64;
+  const c = document.createElement("canvas");
+  const x = c.getContext("2d", SOFT);
+  x.font = `${px}px ${FAMILY}`;
+  const w = Math.ceil(x.measureText("M").width);
+  const h = Math.round(px * LEAD);
+  c.width = w;
+  c.height = h;
+  const raw = [];
+  for (const ch of SHAPES) {
+    x.clearRect(0, 0, w, h);
+    x.font = `${px}px ${FAMILY}`;
+    x.textAlign = "center";
+    x.textBaseline = "middle";
+    x.fillStyle = "#fff";
+    x.fillText(ch, w / 2, h / 2);
+    const d = x.getImageData(0, 0, w, h).data;
+    const ink = [0, 0, 0, 0, 0, 0];
+    const area = [0, 0, 0, 0, 0, 0];
+    for (let y = 0; y < h; y++) {
+      const row = 2 - Math.min(2, Math.floor((y / h) * 3));
+      for (let col = 0; col < w; col++) {
+        const k = row * 2 + (col < w / 2 ? 0 : 1);
+        ink[k] += d[(y * w + col) * 4 + 3] / 255;
+        area[k]++;
+      }
+    }
+    raw.push(ink.map((v, k) => v / area[k]));
+  }
+  const top = [0, 1, 2, 3, 4, 5].map((k) => Math.max(...raw.map((v) => v[k])) || 1);
+  shapes = raw.map((v) => v.map((s, k) => s / top[k]));
+  return shapes;
+}
 
 // The glyph sheet for one font size. For the 2d path it holds a row per
 // brightness step in the page's ink colour. The WebGL path tints and fades in

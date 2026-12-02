@@ -23,7 +23,9 @@ follows your cursor. Hold the mouse button and it closes its gripper on whatever
 is under it, and letting go drops or throws it. On a phone, tap something and
 the arm goes and picks it up, then tap anywhere else and it carries it there and
 puts it down. The ball bounces, the ring rolls, and the steel block lands dead
-and makes the arm slower while it is carrying it.
+and makes the arm slower while it is carrying it. An Android phone buzzes as
+the hand takes hold, lets go, and as things land. An iPhone has no vibration
+for a page to use, but it gives a tick for each tap.
 
 ## How a figure gets printed
 
@@ -31,30 +33,45 @@ and makes the arm slower while it is carrying it.
                                +-------------------------------+
   js/scenes.js                 |  pass 1                       |
   a signed distance field      |  raymarch the figure into a   |
-  for each figure, and the --> |  small texture, 2 x 2 samples |
+  for each figure, and the --> |  small texture, 2 x 3 samples |
   maths that moves it          |  to every character cell      |
                                +---------------+---------------+
                                                |
                                                v
+                               +-------------------------------+
+  js/glyph.js                  |  pass 2                       |
+  the ramp, and how much ink   |  one pixel per cell decides   |
+  each character puts in six   |  its character: by shape where|
+  parts of its cell        --> |  an edge runs through it, by  |
+                               |  brightness everywhere else   |
+                               +---------------+---------------+
+                                               |
+                                               v
                                +-------------------------------+       =xo@@@@#xx
-  js/glyph.js                  |  pass 2                       |      HMMMMMMM@MHH
-  the ramp, and a sheet of     |  one point sprite per cell    |      @MMMMMMMH000
-  glyphs cut from the page --> |  reads how bright the texture | -->  oMMMMMMMSxxx
-  font                         |  is there and picks a glyph   |       ~x@#MMMOoo+
+                               |  pass 3                       |      HMMMMMMM@MHH
+  a sheet of glyphs cut from   |  one point sprite per cell    |      @MMMMMMMH000
+  the page font            --> |  draws that character, pushed | -->  oMMMMMMMSxxx
+                               |  about by the cursor          |       ~x@#MMMOoo+
                                +-------------------------------+
 ```
 
-Both passes stay on the GPU. Nothing is read back, so a frame costs the main
-thread next to nothing.
+All three passes stay on the GPU. Nothing is read back, so a frame costs the
+main thread next to nothing.
 
-The ramp is the whole palette. Twenty characters, thinnest to densest:
+Picking a character by brightness alone treats it as a grey pixel, and edges
+come out soft. Pass 2 follows Alex Harri's "ASCII characters are not pixels":
+it compares the six samples in a cell with where each character actually puts
+its ink, so the edge of a link prints as `[` or `|` or `/` instead of a
+mid-grey `+`. Cells with no edge through them keep the ramp, twenty
+characters, thinnest to densest:
 
 ```
  dark   .`,:;-~=+*ox0OSH#M@   light
 ```
 
-Press `R` on the site to swap it for a longer one, a sharper one, or one made
-of ones and zeroes.
+Press `R` on the site to drop the shape matching and use the ramp alone, swap
+it for a longer one, a sharper one, or one made of ones and zeroes, or break a
+short one up with an ordered dither, like an old 1-bit screen.
 
 ## What is on the page
 
@@ -79,7 +96,26 @@ of ones and zeroes.
  the chimes    the toolkit, translated into Chinese, hanging off a rail at the
                foot of the page. each thread is a verlet chain with a character
                per node. the cursor and the wind push them about and they ring.
+
+ the replay    mandate's security lab, played back on its card like a terminal.
+               fourteen attacks, each tried against four setups from no guards
+               to the full product, with the two on-chain reverts linked.
+
+ the board     deadlines i am watching, counted down in brisbane time like a
+               departures board. a date stays up for a few weeks once it has
+               passed, then drops off.
 ```
+
+## In a terminal
+
+```
+curl -sL johnjohnw.github.io/personal_portfolio/john.txt
+```
+
+The whole site again as plain text, name and all, 74 columns wide. There is an
+`llms.txt` next to it for anything that reads sites on someone's behalf. Both
+are written from `js/data.js` by `node text/build.mjs`, so run that after
+changing the content.
 
 <p align="center">
   <img src="readme/chimes.svg" width="100%" alt="Chinese characters hanging on threads like wind chimes, swaying">
@@ -89,9 +125,9 @@ of ones and zeroes.
 
 | key | does |
 | --- | --- |
-| `R` | cycle the ramp: standard, letters, sharp, binary |
-| `I` | invert the colours |
-| `S` | sound on or off |
+| `R` | cycle the characters: shape, standard, letters, sharp, binary, dither |
+| `I` | invert the colours, spreading out from the cursor |
+| `S` | sound, and on a phone vibration, on or off |
 
 The same three are in the bar along the bottom of the page. Sound needs one
 click or key press first, because browsers insist.
@@ -126,7 +162,10 @@ are ES modules.
  |   |-- name.js        the name in the hero
  |   |-- sketches.js    one small drawing per project
  |   |-- strands.js     the wind chimes
+ |   |-- lab.js         the security lab replay, loaded when it is opened
  |   `-- sound.js       how they ring, and the thud of things landing
+ |-- text/build.mjs     writes john.txt and llms.txt from the content
+ |-- fonts/             Departure Mono, the pixel face for the small print
  `-- readme/            the pictures on this page and the script that makes them
 ```
 
@@ -147,6 +186,12 @@ raymarches the arm and turns each frame into characters, and it runs the name
 plate into a grid of text the same way. The chimes are the one cheat: here
 they only sway, where the real ones have physics. Serve the repo, open that
 page, and save what it gives you.
+
+## Credits
+
+The labels, the status bar and the board are set in
+[Departure Mono](https://departuremono.com) by Helena Zhang, under the SIL Open
+Font License, which is in `fonts/`. The rest of the text is IBM Plex.
 
 ## Deploy
 
