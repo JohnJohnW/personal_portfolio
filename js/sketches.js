@@ -129,7 +129,7 @@ const SKETCHES = {
 
   // controls being ticked off against each framework
   audit(s, t) {
-    const names = ["ISO 27001", "SOC 2", "GDPR", "NIST CSF", "PCI DSS"];
+    const names = ["ISO 27001", "SOC 2", "NIST CSF", "Essential 8", "PCI DSS"];
     const done = Math.min(30, cycle(t, 5, 44));
     names.forEach((n, r) => {
       s.put(0, r * 2, n, 0.7);
@@ -138,9 +138,9 @@ const SKETCHES = {
         s.put(12 + c * 4, r * 2, k < done ? "[x]" : "[ ]", k < done ? 1 : 0.35);
       }
     });
-    const score = Math.round((done / 30) * 63);
+    const score = Math.round((done / 30) * 39);
     s.put(0, 10, "evidence " + "#".repeat(Math.round(done * 0.7)).padEnd(21, "."), 0.8);
-    s.put(32, 10, String(score).padStart(2, "0") + "/63 controls", 0.9);
+    s.put(32, 10, String(score).padStart(2, "0") + "/39 controls", 0.9);
   },
 
   // the club site: a browser frame with the slideshow turning over
