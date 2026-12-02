@@ -116,6 +116,20 @@ canvas {
   white-space: nowrap;
 }
 
+/* the switch an iPhone flips to give a tick (js/sound.js). It stays in the
+   layout, since a control that is not rendered gives nothing, but it is
+   fixed in place so flipping it never scrolls the page */
+.flick {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .skip {
   position: fixed;
   top: -80px;

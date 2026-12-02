@@ -1,6 +1,6 @@
 import { grid, idx, mouse, rampTable, rampMode, shapeVectors, SHAPES, RAMPS, settings, watch, prng, clamp } from "./glyph.js";
 import { HEAD, TAIL, SCENES, SAMPLES } from "./scenes.js";
-import { thud } from "./sound.js";
+import { thud, feel, tapped } from "./sound.js";
 
 // A plate is one figure printed in characters. It all happens on the GPU:
 //   1. the scene's shader raymarches the figure into a small texture, two
@@ -381,15 +381,20 @@ export function plate(canvas, name, opts = {}) {
     lookY += (ty * scene.sway[1] - lookY) * ease;
     const want = !still && (onFigure || (pull && pull())) ? 1 : 0;
     amt += (want - amt) * Math.min(1, dt * 2.2);
+    // a finger driving the figure feels it take hold, let go, and things land
+    const felt = mouse.touch && over;
     if (scene.drive && whole) {
+      const had = drive.held;
       Object.assign(view, { wide: aspect * fit, tall: fit, u, v, over, down: mouse.down, touch: mouse.touch, taps: mouse.taps });
       pose = scene.drive(drive, tt, dt, view, still);
+      if (felt && drive.held !== had) feel(drive.held ? 14 : 8);
     }
 
     // things landing in the scene make a sound and kick up some grit
     if (drive.hits) {
       for (const [hx, hy, mass, speed] of drive.hits.splice(0)) {
         thud(mass, speed);
+        if (felt) feel(mass > 3 ? 40 : Math.round(6 + Math.min(1, speed / 6) * 8));
         const [du, dv] = project([hx, hy, 0]);
         const count = Math.min(10, Math.round(Math.sqrt(mass) * speed * 0.6));
         for (let i = 0; i < count; i++) {
@@ -596,6 +601,20 @@ export function plate(canvas, name, opts = {}) {
     },
     { passive: true }
   );
+
+  // an iPhone can only give a tick while a tap is being handled, so a tap on
+  // a figure you drive gets one there and then
+  if (scene.drive) {
+    window.addEventListener(
+      "pointerup",
+      (e) => {
+        if (still || e.pointerType === "mouse" || !e.target.closest || e.target.closest("a, button, input, textarea, label")) return;
+        const r = canvas.getBoundingClientRect();
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) tapped();
+      },
+      { passive: true }
+    );
+  }
 
   watch(() => g.fit());
 
