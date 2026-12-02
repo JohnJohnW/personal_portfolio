@@ -3,7 +3,7 @@
 // offers into this folder.
 
 import { RAMPS } from "../js/glyph.js";
-import { HEAD, TAIL, SCENES } from "../js/scenes.js";
+import { HEAD, TAIL, SCENES, SAMPLES } from "../js/scenes.js";
 import { nameplate } from "../js/name.js";
 import { chimes } from "../js/data.js";
 
@@ -71,8 +71,9 @@ ${groups}
 function arm(cols, rows, fps) {
   const scene = SCENES.arm;
   const ramp = RAMPS.standard;
-  const w = cols * 2;
-  const h = rows * 2;
+  const [sx, sy] = SAMPLES;
+  const w = cols * sx;
+  const h = rows * sy;
   const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });
   const gl = canvas.getContext("webgl");
   const shader = (type, src) => {
@@ -144,10 +145,11 @@ function arm(cols, rows, fps) {
     const cells = blank(cols, rows);
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        // four samples to a cell, the picture's first row being the buffer's last
-        const y = h - 2 - r * 2;
-        const sum = px[(y * w + c * 2) * 4] + px[(y * w + c * 2 + 1) * 4] + px[((y + 1) * w + c * 2) * 4] + px[((y + 1) * w + c * 2 + 1) * 4];
-        const l = Math.min(1, Math.pow(sum / 1020, scene.gamma) * scene.gain);
+        // sx x sy samples to a cell, the picture's first row being the buffer's last
+        const y = h - sy - r * sy;
+        let sum = 0;
+        for (let j = 0; j < sy; j++) for (let i = 0; i < sx; i++) sum += px[((y + j) * w + c * sx + i) * 4];
+        const l = Math.min(1, Math.pow(sum / (255 * sx * sy), scene.gamma) * scene.gain);
         cells[r][c] = ramp[Math.min(ramp.length - 1, Math.floor(l * ramp.length))];
       }
     }
