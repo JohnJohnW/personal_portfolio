@@ -5,7 +5,7 @@
 ```
  personal_portfolio                         johnjohnw.github.io/personal_portfolio
  ---------------------------------------------------------------------------------
- IT and Law at QUT. Cyber security, software, automation, and lately robots.
+ Information Technology graduate and law student. Xuzhou, China.
 
  Nothing on the site is an image. Every figure is a small 3D model raymarched
  on the GPU and printed in characters, sixty times a second.

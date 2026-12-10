@@ -126,7 +126,7 @@ function render() {
   unfold();
 
   $("#education").innerHTML = education
-    .map((e) => `<li class="role"><div><h3>${esc(e.degree)}</h3><p class="r-org">${esc(e.org)}</p><p class="r-when">${e.when}</p></div></li>`)
+    .map((e) => `<li class="role"><div><h3>${esc(e.degree)}</h3><p class="r-org">${esc(e.org)}</p><p class="r-when">${esc(e.when)}</p>${e.activities?.length ? `<details class="r-more"><summary>Activities and societies</summary><ul>${e.activities.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></details>` : ""}</div></li>`)
     .join("");
 
   $("#certs").innerHTML = certs
@@ -172,7 +172,7 @@ function board() {
 
 function chrome() {
   const fmt = new Intl.DateTimeFormat("en-AU", {
-    timeZone: "Australia/Brisbane",
+    timeZone: "Asia/Shanghai",
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",

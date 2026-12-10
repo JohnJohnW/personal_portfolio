@@ -95,7 +95,7 @@ function plain() {
     add("");
   }
   add("  Education", "");
-  for (const e of education) add(wrap(e.degree, 4), spread(e.org, e.when, 4), "");
+  for (const e of education) { add(wrap(e.degree, 4), spread(e.org, e.when, 4)); for (const a of e.activities || []) add(wrap(a, 8).map((l, i) => i ? l : "      - " + l.trimStart())); add(""); }
   add("  Certification", "");
   for (const c of certs) add(wrap(c.name, 4), spread(c.org + (c.code ? ", " + c.code : ""), c.when, 4), ...(c.href ? [" ".repeat(4) + c.href] : []), "");
   add("  On the horizon", "");
@@ -135,7 +135,7 @@ function llms() {
   const out = [
     "# John Wynter",
     "",
-    `> ${hero.lede} ${hero.meta}, Australia.`,
+    `> ${hero.lede} ${hero.meta}.`,
     "",
     `The whole site as plain text, with every detail below in full: ${SITE}john.txt`,
     "",
@@ -151,7 +151,7 @@ function llms() {
     "",
     "## Education and certification",
     "",
-    ...education.map((e) => `- ${e.degree}, ${e.org} (${e.when})`),
+    ...education.flatMap((e) => [`- ${e.degree}, ${e.org} (${e.when})`, ...(e.activities || []).map((a) => `  - ${a}`)]),
     ...certs.map((c) => `- ${c.name}, ${c.org}${c.code ? ", " + c.code : ""} (${c.when})`),
     "",
     "## Contact",

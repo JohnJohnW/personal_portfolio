@@ -11,7 +11,7 @@ export const me = {
 
 export const projects = [
   {
-    title: "Tsinghua x WeBank Shenzhen FinTechathon",
+    title: "Mandate - Tsinghua x WeBank Shenzhen FinTechathon",
     sketch: "vault",
     year: 2026,
     desc: "Mandate, our entry to the International Track of the 2026 Shenzhen International FinTech Competition (FinTechathon), hosted by Tsinghua PBC School of Finance with WeBank, on its signature topic, the autonomous on-chain wallet. An AI agent should hold a mandate, not a key. The owner sets caps, a daily limit, an allowlist and a kill switch in a vault contract on Base Sepolia, and the chain reverts anything outside them, even with a fully compromised agent key. Built on EIP-712, ERC-1271, ERC-8004 and x402, mapped to the OWASP LLM Top 10, NIST AI RMF, MITRE ATLAS and FATF guidance. A built-in security lab replays 14 documented AI wallet attack patterns. The full product stops all 14, and the two that skip the agent and go straight for the vault revert on-chain with real transaction hashes.",
@@ -95,7 +95,7 @@ export const projects = [
     title: "Audit Trail",
     sketch: "audit",
     year: 2026,
-    desc: "AI compliance agent for SaaS teams. It watches a team's GitHub activity through a read-only GitHub App and maps it to 39 controls across six frameworks: SOC 2, ISO 27001:2022, NIST CSF 2.0, NIST SP 800-53, the ACSC Essential Eight and PCI DSS 4.0. An agent investigates each control and judges how good the evidence is, not just whether it exists, then writes auditor-ready control narratives, drafts security policies, opens pull requests for technical gaps and assembles the audit package.",
+    desc: "Developed an AI-powered compliance automation platform that maps GitHub development activity to security and compliance frameworks, automates evidence collection, assesses control effectiveness and generates audit-ready documentation. The platform also supports risk management and audit lifecycle management.",
     links: [
       { label: "live", href: "https://www.audit-trail.net/" },
       { label: "repo", href: "https://github.com/JohnJohnW/audittrail-dev" },
@@ -106,7 +106,7 @@ export const projects = [
     title: "QUT LITS Website",
     sketch: "browser",
     year: 2025,
-    desc: "Built and maintain the official website for the QUT Law, Innovation, Technology and Society club as VP of IT. Custom domain at qutlitsociety.com with animated backgrounds, interactive slideshow, and responsive design.",
+    desc: "Developed the official website for the QUT Law, Innovation and Technology Society during my time as Secretary and Vice President. Custom domain at qutlitsociety.com with animated backgrounds, interactive slideshow, and responsive design.",
     links: [
       { label: "live", href: "https://qutlitsociety.com" },
       { label: "repo", href: "https://github.com/litsociety/qut-lits-website" },
@@ -130,7 +130,7 @@ export const projects = [
     stack: ["Next.js", "TypeScript", "ElevenLabs Agents", "ByteDance Seedream 4"],
   },
   {
-    title: "Chameleon",
+    title: "Chameleon - OSINT Toolkit",
     sketch: "osint",
     year: 2025,
     desc: "A local-first OSINT toolkit as a desktop app, for investigators, security researchers and legal teams. Eight tools behind one interface: Maigret for a username across 2,000+ sites, ExifTool for metadata, TheHarvester for emails, subdomains and hosts, WHOIS, Holehe for which sites an email is registered on, reverse image search across Google Lens, Yandex and TinEye, IP and coordinate geolocation, and a local Ollama model to correlate what they find. Nothing leaves the machine and no API keys are needed.",
@@ -149,12 +149,12 @@ export const projects = [
     stack: ["React", "GovTech", "LegalTech", "Citations", "Jurisdiction Layering"],
   },
   {
-    title: "The Sixth Man",
+    title: "The Sixth Man - TAK-HACK 2025",
     sketch: "scope",
     year: 2025,
-    desc: "TAK Hack 2025 project: ATAK plugin using Raspberry Pi with camera and 3D printed casing for helmet/firearm attachment. Captures snapshots every 5 seconds, processes with local AI to identify people, hazards, and automatically places markers on ATAK map with HQ notifications.",
+    desc: "Co-developed a situational awareness prototype at TAK-HACK 2025, a defence and public safety hackathon. Integrated Raspberry Pi hardware, computer vision and the Android Team Awareness Kit (ATAK) to demonstrate automated environmental reporting and shared situational awareness.",
     links: [],
-    stack: ["Python", "Raspberry Pi", "Computer Vision", "AI", "3D Printing", "ATAK", "Military Tech"],
+    stack: ["Python", "Raspberry Pi", "Computer Vision", "AI", "ATAK", "Military Tech"],
   },
   {
     title: "ecoSure",
@@ -171,7 +171,7 @@ export const projects = [
     title: "Cache to the Future",
     sketch: "capsule",
     year: 2025,
-    desc: "Team solution for QUT Code Network Winter Hackathon 2025: a digital time capsule that encrypts messages and provides time-based decryption keys, plus an on-site decryption tool for downloaded files.",
+    desc: "Team solution for QUT Code Network Winter Hackathon 2025: a digital time capsule that encrypts messages and provides time-based decryption keys, plus an on-site decryption tool for downloaded files. Received the Best First Year Award.",
     links: [],
     stack: ["React"],
   },
@@ -233,76 +233,70 @@ export const projects = [
 
 export const experience = [
   {
-    role: "Information Security (Governance, Risk and Compliance) Associate",
-    org: "Queensland University of Technology",
-    when: "Mar 2026 - Jun 2026",
-    points: [
-      "Managed security risk assessments.",
-      "Developed software requirements specification documentation for GRC consultation automation, including business process model notation.",
-      "Updated organisation-wide standards for asset management and data backup from ISO 27001:2013 to ISO 27001:2022, with NIST influence.",
-      "Developed data-driven and authority-driven risk buy down calculations and charts for a 3-year information security program.",
-      "Reviewed and updated self-assessed capabilities for NIST controls.",
-      "Led information security consultations with project teams.",
-    ],
+    "role": "Information Security (Governance, Risk and Compliance) Associate",
+    "org": "Queensland University of Technology",
+    "when": "Mar 2026 - Jun 2026",
+    "points": [
+      "Conducted information security risk assessments and led consultations with project teams.",
+      "Updated organisation-wide asset management and data backup standards from ISO 27001:2013 to ISO 27001:2022, incorporating NIST guidance.",
+      "Developed risk reduction models and visualisations for a three-year information security program.",
+      "Reviewed organisational cybersecurity capabilities against NIST controls.",
+      "Developed software requirements specifications and business process models for GRC process automation."
+    ]
   },
   {
-    org: "QUT Law, Innovation and Technology Society",
-    when: "Jul 2025 - Jun 2026",
-    roles: [
-      {
-        role: "Vice President",
-        when: "Feb 2026 - Jun 2026",
-        note: "Continued development of qutlitsociety.com and sponsorship outreach, worked on strategy and executive decisions, and hosted a workshop series: Intro to Tech Law, Intro to Legal Tech, and Technology in Legal Investigations.",
-      },
-      {
-        role: "Secretary",
-        when: "Oct 2025 - Feb 2026",
-        note: "Developed the qutlitsociety.com website and conducted sponsor outreach.",
-      },
-      {
-        role: "Industry Coordinator",
-        when: "Jul 2025 - Oct 2025",
-        note: "Worked collaboratively on the prospectus for sponsors.",
-      },
-    ],
+    "role": "Legal Administrative Assistant",
+    "org": "Dundas Lawyers",
+    "when": "Mar 2024 - Mar 2026",
+    "points": [
+      "Led the firm's SMB1001 Gold cybersecurity certification initiative, coordinating policies, incident response and technical controls.",
+      "Conducted open-source intelligence (OSINT) investigations in support of legal matters.",
+      "Automated Queensland Information Technology Contracting (QITC) contract generation using VBA and Doxsera.",
+      "Developed the firm's case chronology tracking system and automated Federal Court judgment analysis using n8n and AI.",
+      "Served as an industry product owner for a QUT Master of Information Technology work-integrated learning project.",
+      "Managed correspondence, deadlines and matter administration across an intellectual property, technology and corporate law practice."
+    ]
   },
   {
-    role: "General Executive",
-    org: "QUT Cyber Security Club",
-    when: "Oct 2025 - May 2026",
-    note: "Managed the club's social media presence, creating and scheduling content to engage members and grow its online community.",
-  },
-  {
-    role: "Legal Administrative Assistant",
-    org: "Dundas Lawyers",
-    when: "Mar 2024 - Mar 2026",
-    note: "Streamlined legal workflows through automation, developed AI-assisted tools for judgment analysis and forensic investigations, implemented cybersecurity policies and procedures aligned with SMB1001 and the ACSC Essential Eight, conducted OSINT-based legal investigations, and co-led a Work Integrated Learning project delivering a forensic visualisation tool.",
-  },
-  {
-    role: "Software Engineer Intern",
-    org: "Tanda",
-    when: "Dec 2025 - Jan 2026",
-    note: "Contributed to internal application development, including migrating features from React to Ruby on Rails and developing a rostering timetable feature.",
-  },
-  {
-    role: "Marketing Officer",
-    org: "QUT AI & ML Society",
-    when: "Aug 2025 - Oct 2025",
-    note: "Managed the society's social media presence, creating and scheduling content to promote AI and machine learning events across the QUT community.",
-  },
+    "role": "Software Engineer Intern",
+    "org": "Tanda",
+    "when": "Dec 2025 - Jan 2026",
+    "points": [
+      "Rebuilt an employee leave calendar from React to Ruby on Rails, implementing daily calendar views and multi-day event logic.",
+      "Contributed to the development of a rostering timetable feature within Tanda's workforce management platform."
+    ]
+  }
 ];
 
 export const education = [
   {
-    degree: "Bachelor of Information Technology (Information Systems)",
-    org: "Queensland University of Technology",
-    when: "Finishing Dec 2026",
+    "degree": "Bachelor of Information Technology (Information Systems)",
+    "org": "Queensland University of Technology",
+    "when": "Jan 2023 - Dec 2026",
+    "activities": [
+      "QUT Cyber Security Club - General Executive (Oct 2025 - May 2026)",
+      "QUT AI & ML Society - Marketing Officer (Aug - Oct 2025)",
+      "QUT Code Network Winter Hackathon - Best First Year Award (2025)",
+      "Tsinghua x WeBank Shenzhen FinTechathon (2026)",
+      "TAK-HACK (2025)",
+      "Tanda GenAI Hackathon (2025)",
+      "AISA BrisSEC (2026)",
+      "CrowdStrike CrowdTour Brisbane (2026)"
+    ]
   },
   {
-    degree: "Bachelor of Laws (Honours)",
-    org: "Queensland University of Technology",
-    when: "Expected 2028",
-  },
+    "degree": "Bachelor of Laws (Honours)",
+    "org": "Queensland University of Technology",
+    "when": "Jan 2026 - Expected Dec 2030",
+    "activities": [
+      "QUT Law, Innovation and Technology Society - Vice President (Feb - Jun 2026), Secretary (Oct 2025 - Feb 2026), Industry Coordinator (Jul - Oct 2025)",
+      "Established the inaugural LITS workshop series; presented workshops on legal technology and technology-assisted investigations, coordinated industry partnerships and developed the society website.",
+      "Law and Tech Networking Night - Organiser",
+      "United Nations Global AI Hackathon - Shortlisted (2026)",
+      "GovHack (2025)",
+      "UQ Sustainable Innovators Hackathon (2025)"
+    ]
+  }
 ];
 
 export const certs = [
@@ -399,7 +393,6 @@ export const chimes = [
   "网络图可视化", // Cytoscape.js
   "树莓派", // Raspberry Pi
   "战术态势感知", // ATAK
-  "三维打印", // 3D printing
 ];
 
 export const toolkit = [
@@ -417,6 +410,6 @@ export const toolkit = [
   },
   {
     group: "Other",
-    items: ["Azure (AZ-900)", "GitHub OAuth", "Cytoscape.js", "Raspberry Pi", "ATAK", "3D printing"],
+    items: ["Azure (AZ-900)", "GitHub OAuth", "Cytoscape.js", "Raspberry Pi", "ATAK"],
   },
 ];
