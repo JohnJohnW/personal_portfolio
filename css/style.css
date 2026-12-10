@@ -1246,9 +1246,3 @@ canvas {
 /* Education activities share the role detail layout. */
 .language-label { margin-top: 32px; }
 .form button:disabled { opacity: .6; cursor: wait; }
-
-/* Optional bilingual toolkit: text remains accessible without canvas or hover. */
-.toolkit-toggle { margin: 12px 0 22px; }
-.tool-zh { display: block; color: var(--dim); font: 400 13px/1.5 var(--sans); }
-.tool-zh[hidden] { display: none; }
-@media (max-width: 640px) { .tools dd .tool-term:has(.tool-zh:not([hidden])) { display: block; white-space: normal; } .tools dd .tool-term:has(.tool-zh:not([hidden]))::after { content: none; } }

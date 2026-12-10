@@ -116,16 +116,8 @@ function render() {
   }
 
   $("#tools").innerHTML = toolkit
-    .map((g) => `<div><dt>${esc(g.group)}</dt><dd>${g.pairs.map(([en, zh]) => `<span class="tool-term">${esc(en)}<small class="tool-zh" lang="zh-Hans" hidden>${esc(zh)}</small></span>`).join(" ")}</dd></div>`)
+    .map((g) => `<div><dt>${esc(g.group)}</dt><dd>${g.items.map((i) => `<span>${esc(i)}</span>`).join(" ")}</dd></div>`)
     .join("");
-
-  const translations = $("#toolkit-toggle");
-  translations.addEventListener("click", () => {
-    const shown = translations.getAttribute("aria-pressed") !== "true";
-    translations.setAttribute("aria-pressed", String(shown));
-    translations.textContent = shown ? "Hide Chinese translations" : "Show Chinese translations";
-    $$(".tool-zh", $("#tools")).forEach((el) => { el.hidden = !shown; });
-  });
 
   $("#roles").innerHTML = experience.map(role).join("");
   const phone = matchMedia("(max-width: 640px)");

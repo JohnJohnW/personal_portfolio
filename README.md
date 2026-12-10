@@ -93,7 +93,7 @@ short one up with an ordered dither, like an old 1-bit screen.
                an ownership chart, controls being ticked off, detection boxes.
                one short function each, in js/sketches.js.
 
- the chimes    the bilingual toolkit (translations can also be toggled on), hanging off a rail at the
+ the chimes    the toolkit's Chinese terms, hanging off a rail at the
                foot of the page. each thread is a verlet chain with a character
                per node. the cursor and the wind push them about and they ring.
 
@@ -169,7 +169,7 @@ are ES modules.
  `-- readme/            the pictures on this page and the script that makes them
 ```
 
-The structured content and bilingual toolkit live in `js/data.js`; the introduction lives in `index.html`. A project's `sketch` names the drawing it
+The structured content, English toolkit and Chinese wind-chime terms live in `js/data.js`; the introduction lives in `index.html`. A project's `sketch` names the drawing it
 gets, so a new project is one entry there and, if you want it, one function in
 `js/sketches.js`.
 
