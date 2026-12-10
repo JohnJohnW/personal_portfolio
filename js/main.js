@@ -104,7 +104,7 @@ function render() {
   if (projects.length > SHOWN) {
     more.textContent = `Show all ${projects.length} projects`;
     more.addEventListener("click", () => {
-      const hidden = $("#project-list > .project[hidden]");
+      const hidden = $$("#project-list > .project[hidden]");
       hidden.forEach((li) => (li.hidden = false));
       more.hidden = true;
       // keep keyboard users where the new entries start
@@ -116,8 +116,16 @@ function render() {
   }
 
   $("#tools").innerHTML = toolkit
-    .map((g) => `<div><dt>${esc(g.group)}</dt><dd>${g.pairs.map(([en, zh]) => `<span title="${esc(zh)}">${esc(en)}</span>`).join(" ")}</dd></div>`)
+    .map((g) => `<div><dt>${esc(g.group)}</dt><dd>${g.pairs.map(([en, zh]) => `<span class="tool-term">${esc(en)}<small class="tool-zh" lang="zh-Hans" hidden>${esc(zh)}</small></span>`).join(" ")}</dd></div>`)
     .join("");
+
+  const translations = $("#toolkit-toggle");
+  translations.addEventListener("click", () => {
+    const shown = translations.getAttribute("aria-pressed") !== "true";
+    translations.setAttribute("aria-pressed", String(shown));
+    translations.textContent = shown ? "Hide Chinese translations" : "Show Chinese translations";
+    $$(".tool-zh", $("#tools")).forEach((el) => { el.hidden = !shown; });
+  });
 
   $("#roles").innerHTML = experience.map(role).join("");
   const phone = matchMedia("(max-width: 640px)");

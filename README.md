@@ -93,7 +93,7 @@ short one up with an ordered dither, like an old 1-bit screen.
                an ownership chart, controls being ticked off, detection boxes.
                one short function each, in js/sketches.js.
 
- the chimes    the bilingual toolkit, hanging as Chinese terms off a rail at the
+ the chimes    the bilingual toolkit (translations can also be toggled on), hanging off a rail at the
                foot of the page. each thread is a verlet chain with a character
                per node. the cursor and the wind push them about and they ring.
 
