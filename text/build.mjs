@@ -6,7 +6,7 @@
 //   node text/build.mjs
 
 import { readFileSync, writeFileSync } from "node:fs";
-import { me, projects, experience, education, certs, toolkit, horizon } from "../js/data.js";
+import { me, projects, experience, education, certs, languages, toolkit, horizon } from "../js/data.js";
 
 const SITE = "https://johnjohnw.github.io/personal_portfolio/";
 const W = 74; // the name needs 72 and its shadow one more; well inside 80
@@ -98,7 +98,9 @@ function plain() {
   for (const e of education) { add(wrap(e.degree, 4), spread(e.org, e.when, 4)); for (const a of e.activities || []) add(wrap(a, 8).map((l, i) => i ? l : "      - " + l.trimStart())); add(""); }
   add("  Certification", "");
   for (const c of certs) add(wrap(c.name, 4), spread(c.org + (c.code ? ", " + c.code : ""), c.when, 4), ...(c.href ? [" ".repeat(4) + c.href] : []), "");
-  add("  On the horizon", "");
+  add("  Languages", "");
+  for (const l of languages) add(wrap(l.name + " - " + l.level, 4));
+  add("", "  On the horizon", "");
   for (const h of horizon) add(wrap(h.what, 17).map((l, i) => (i ? l : "    " + date(h.when) + "  " + l.trimStart())));
   add("");
 
@@ -117,8 +119,7 @@ function plain() {
   });
 
   add(heading("03", "Toolkit"), "");
-  for (const g of toolkit) add(wrap(g.items.join(" / "), 22).map((l, i) => (i ? l : "  " + g.group.padEnd(20) + l.trimStart())));
-  add("");
+  for (const g of toolkit) add("  " + g.group, wrap(g.items.join(" / "), 4), "");
 
   add(heading("04", "Contact"), "");
   for (const s of me.socials) add(field(s.label.toLowerCase(), s.href && !s.href.startsWith("mailto:") ? s.href : s.text, 2, 12));
@@ -153,6 +154,10 @@ function llms() {
     "",
     ...education.flatMap((e) => [`- ${e.degree}, ${e.org} (${e.when})`, ...(e.activities || []).map((a) => `  - ${a}`)]),
     ...certs.map((c) => `- ${c.name}, ${c.org}${c.code ? ", " + c.code : ""} (${c.when})`),
+    "",
+    "## Languages",
+    "",
+    ...languages.map((l) => `- ${l.name}: ${l.level}`),
     "",
     "## Contact",
     "",

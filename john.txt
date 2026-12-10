@@ -8,10 +8,10 @@
  ####.. ####..##. ##.##. ##.  ##.. ##.  ##.  ##. ##.  ##.  ###### ##. ##.
   ....   ....  ..  .. ..  ..   ..   ..   ..   ..  ..   ..   ...... ..  ..
 
-  IT | Law                                            Brisbane, Queensland
+  IT | Law                                          Xuzhou, Jiangsu, China
 
-  IT and Law student at QUT. I work across cyber security, software and
-  automation, and I am getting into robotics.
+  Information Technology graduate and law student with professional
+  experience across cybersecurity, law and software engineering.
 
   web       https://johnjohnw.github.io/personal_portfolio/
   email     johnwynter55893@outlook.com
@@ -92,21 +92,64 @@
     Cybersecurity Foundations
     LinkedIn                                                      Sep 2024
 
+  Languages
+
+    English - Native or bilingual proficiency
+    Mandarin Chinese - Limited working proficiency (self-assessed)
+
   On the horizon
 
-    10 Dec 2026  Privacy Act: privacy policies have to say when software
-                 makes decisions about people
-    31 Dec 2026  ASD: a worked-out plan for moving to post-quantum
-                 cryptography
-    31 Mar 2027  Scams Prevention Framework: obligations start for banks,
-                 telcos and digital platforms
-    02 Dec 2027  EU AI Act: the rules for high-risk AI systems apply
-    31 Dec 2030  ISM: stop using RSA, Diffie-Hellman and elliptic-curve
-                 cryptography
+    10 Dec 2026  Privacy Act: APP entities must disclose qualifying
+                 automated decision-making in privacy policies
+    31 Dec 2026  ASD guidance: aim to have a refined post-quantum
+                 cryptography transition plan
+    31 Mar 2027  Scams Prevention Framework: most obligations commence for
+                 regulated entities
+    02 Dec 2027  EU AI Act: rules for Annex III high-risk AI systems begin
+                 to apply
+    10 Dec 2027  Australian Children's Online Privacy Code: new
+                 protections take effect
+    02 Aug 2028  EU AI Act: rules for Annex I high-risk AI systems begin
+                 to apply
+    31 Dec 2030  ASD guidance: target transition away from traditional
+                 asymmetric cryptography
 
 02 PROJECTS --------------------------------------------------------------
 
-  01  Mandate - Tsinghua x WeBank Shenzhen FinTechathon               2026
+  01  Chameleon - OSINT Toolkit                                       2025
+      Co-developed a local-first open-source intelligence (OSINT) desktop
+      toolkit using Electron, React and Python. It combines investigative
+      utilities and local AI analysis in one interface. Local processing
+      avoids the need for an external AI API key; search and lookup tools
+      may still contact external services.
+
+      Electron / React / Python / OSINT / Ollama
+
+      source      https://github.com/JohnJohnW/chameleon
+
+  02  The Sixth Man - TAK-HACK 2025                                   2025
+      Co-developed a situational awareness prototype at TAK-HACK 2025, a
+      defence and public safety hackathon. Integrated Raspberry Pi
+      hardware, computer vision and the Android Team Awareness Kit (ATAK)
+      to demonstrate automated environmental reporting and shared
+      situational awareness.
+
+      Python / Raspberry Pi / Computer Vision / AI / ATAK / Military Tech
+
+  03  Audit Trail                                                     2026
+      Developed an AI-powered compliance automation platform that maps
+      GitHub development activity to security and compliance frameworks,
+      automates evidence collection, assesses control effectiveness and
+      generates audit-ready documentation for human review. Supports risk
+      management and audit lifecycle workflows.
+
+      Next.js / TypeScript / Supabase / Prisma / AI agents / GitHub App /
+      Stripe / Compliance
+
+      live site   https://www.audit-trail.net/
+      source      https://github.com/JohnJohnW/audittrail-dev
+
+  04  Mandate - Tsinghua x WeBank Shenzhen FinTechathon               2026
       Mandate, our entry to the International Track of the 2026 Shenzhen
       International FinTech Competition (FinTechathon), hosted by Tsinghua
       PBC School of Finance with WeBank, on its signature topic, the
@@ -130,18 +173,14 @@
       verified contract
         https://base-sepolia.blockscout.com/address/0xf0355Cf4f96142CAaA4cbE354762F3E10abBAd2A
 
-  02  United Nations Global AI Hackathon                              2026
-      Shortlisted to Round 1 of the United Nations Global Hackathon on
-      Using AI for Digital Trade Regulatory Analysis, run by UN ESCAP and
-      KMITL and judged by a panel from the UN, the WTO and the World Bank,
-      as one of 44 teams picked from 129 (417 people across 38 countries)
-      on our concept video and technical memo. The brief was an
-      open-source AI tool that takes over 80% of the research behind the
-      UN's Regional Digital Trade Integration Index, tracking down a
-      country's laws on hard-to-scrape government portals and scanned PDFs
-      and mapping its rules on cross-border data flows and data protection
-      to the index with article-level citations, leaving the last 20% to a
-      human reviewer.
+  05  United Nations Global AI Hackathon                              2026
+      Shortlisted in Round 1 of the United Nations Global Hackathon on
+      Using AI for Digital Trade Regulatory Analysis, organised by UN
+      ESCAP and KMITL. Our concept video and technical memo were among 44
+      teams selected from 129 entries (417 participants across 38
+      countries). Proposed an open-source AI tool to support legislative
+      research and regulatory analysis for the Regional Digital Trade
+      Integration Index, with article-level citations and human review.
 
       AI / Legal NLP / RegTech / Data protection / Digital trade / UN
       ESCAP
@@ -149,7 +188,7 @@
       UN ESCAP page
         https://www.unescap.org/events/2026/global-hackathon-using-ai-digital-trade-regulatory-analysis
 
-  03  UQ JATL Alt+Law Website                                         2026
+  06  UQ JATL Alt+Law Website                                         2026
       Paid commission for the UQ Justice and the Law Society (JATL): a
       student-led careers guide showcasing the breadth of legal practice
       beyond commercial clerkships, featuring practitioner interviews,
@@ -160,7 +199,7 @@
 
       live site   https://altlawuqjatl.com/
 
-  04  Doomstadt                                                       2026
+  07  Doomstadt                                                       2026
       A personal, local-first intelligence digest. Every day, week and
       month it reads primary sources and writes a briefing that keeps
       sourced fact, reported claim and its own judgment apart, states
@@ -176,16 +215,12 @@
 
       source      https://github.com/JohnJohnW/doomstadt
 
-  05  Onus                                                            2026
-      An AI governance, risk and compliance officer for small Australian
-      law firms facing the AML/CTF Tranche 2 reforms. It builds and keeps
-      up the firm's AML/CTF program (the ML/TF risk assessment and the
-      policies), runs customer due diligence before the firm acts, watches
-      for suspicious activity, drafts the reports AUSTRAC requires,
-      schedules the independent evaluation and keeps audit-ready records.
-      The AI drafts and a person approves. A FastAPI engine on PostgreSQL
-      with row-level security enforced per firm, a Next.js operator
-      interface, and a provider-agnostic AI layer.
+  08  Onus                                                            2026
+      Prototype AI-assisted governance, risk and compliance platform for
+      Australian law firms preparing for AML/CTF Tranche 2. Designed to
+      support risk assessments, policies, customer due diligence,
+      reporting workflows and record keeping, with human approval. Built
+      with FastAPI, PostgreSQL row-level security and a Next.js interface.
 
       FastAPI / PostgreSQL / Row-level security / Next.js / AI agents /
       AML/CTF
@@ -193,7 +228,7 @@
       live site   https://onus-web.vercel.app/
       source      https://github.com/JohnJohnW/onus
 
-  06  STRATUM                                                         2026
+  09  STRATUM                                                         2026
       AML/CTF Tranche 2 compliance tool that cross-references ASIC
       extracts, company constitutions, and shareholder registers to detect
       undisclosed beneficial ownership. Uploads and parses corporate
@@ -208,20 +243,7 @@
       live site   https://johnjohnw.github.io/stratum/
       source      https://github.com/JohnJohnW/stratum
 
-  07  Audit Trail                                                     2026
-      Developed an AI-powered compliance automation platform that maps
-      GitHub development activity to security and compliance frameworks,
-      automates evidence collection, assesses control effectiveness and
-      generates audit-ready documentation. The platform also supports risk
-      management and audit lifecycle management.
-
-      Next.js / TypeScript / Supabase / Prisma / AI agents / GitHub App /
-      Stripe / Compliance
-
-      live site   https://www.audit-trail.net/
-      source      https://github.com/JohnJohnW/audittrail-dev
-
-  08  QUT LITS Website                                                2025
+  10  QUT LITS Website                                                2025
       Developed the official website for the QUT Law, Innovation and
       Technology Society during my time as Secretary and Vice President.
       Custom domain at qutlitsociety.com with animated backgrounds,
@@ -232,7 +254,7 @@
       live site   https://qutlitsociety.com
       source      https://github.com/litsociety/qut-lits-website
 
-  09  Evidencia                                                       2025
+  11  Evidencia                                                       2025
       Desktop eDiscovery software for managing litigation claims and their
       related documents. Features automatic date extraction from PDF,
       DOCX, EML, and MSG files, email chain separation with attachment
@@ -241,7 +263,7 @@
 
       Python / SQLite / eDiscovery / LegalTech
 
-  10  PawOrNaw                                                        2025
+  12  PawOrNaw                                                        2025
       Tanda GenAI Hackathon project: Tinder-style dog matching app for
       breeding. Features swipe-based matching, real-time chat, and
       AI-powered profile creation to help dog owners find compatible
@@ -251,21 +273,7 @@
 
       source      https://github.com/mrjwei/paw-or-naw
 
-  11  Chameleon - OSINT Toolkit                                       2025
-      A local-first OSINT toolkit as a desktop app, for investigators,
-      security researchers and legal teams. Eight tools behind one
-      interface: Maigret for a username across 2,000+ sites, ExifTool for
-      metadata, TheHarvester for emails, subdomains and hosts, WHOIS,
-      Holehe for which sites an email is registered on, reverse image
-      search across Google Lens, Yandex and TinEye, IP and coordinate
-      geolocation, and a local Ollama model to correlate what they find.
-      Nothing leaves the machine and no API keys are needed.
-
-      Electron / React / Python / OSINT / Ollama
-
-      source      https://github.com/JohnJohnW/chameleon
-
-  12  LegalEase                                                       2025
+  13  LegalEase                                                       2025
       GovHack prototype (Brisbane, QLD): Legal-tech/GovTech tool that
       simplifies navigating regulations with citation provenance and
       layered jurisdictions to keep context and source traceability
@@ -276,15 +284,6 @@
       source      https://github.com/JohnJohnW/LegalEase
       GovHack page
         https://hackerspace.govhack.org/projects/legalease_3023
-
-  13  The Sixth Man - TAK-HACK 2025                                   2025
-      Co-developed a situational awareness prototype at TAK-HACK 2025, a
-      defence and public safety hackathon. Integrated Raspberry Pi
-      hardware, computer vision and the Android Team Awareness Kit (ATAK)
-      to demonstrate automated environmental reporting and shared
-      situational awareness.
-
-      Python / Raspberry Pi / Computer Vision / AI / ATAK / Military Tech
 
   14  ecoSure                                                         2025
       Solo hackathon project for University of Queensland Sustainable
@@ -358,16 +357,24 @@
 
 03 TOOLKIT ---------------------------------------------------------------
 
-  Build               Python / TypeScript / React / Next.js / FastAPI /
-                      Ruby on Rails / Tailwind CSS / SQLite / Supabase /
-                      Prisma / VBA / n8n
-  AI                  Gemini / RAG / FAISS / AI agents / Computer vision /
-                      ElevenLabs Agents
-  Law and compliance  AML/CTF / eDiscovery / ISO 27001 / NIST CSF / SOC 2
-                      / GDPR / PCI DSS / ACSC Essential Eight / SMB1001 /
-                      OSINT
-  Other               Azure (AZ-900) / GitHub OAuth / Cytoscape.js /
-                      Raspberry Pi / ATAK
+  Software development
+    Python / TypeScript / JavaScript / React / Next.js / Node.js / FastAPI
+    / Ruby on Rails / Electron / Tailwind CSS / SQL / PostgreSQL / SQLite
+    / Supabase / Prisma / Git / GitHub / VBA / n8n
+
+  AI and emerging technology
+    Artificial intelligence / Gemini / RAG / FAISS / AI agents / Computer
+    vision / ElevenLabs Agents / Blockchain / Solidity
+
+  Security, law and investigations
+    Cybersecurity / Information security / GRC / Risk assessment / Legal
+    research / Legal technology / AML/CTF / eDiscovery / ISO 27001 / NIST
+    CSF / SOC 2 / GDPR / PCI DSS / ACSC Essential Eight / SMB1001 / OSINT
+
+  Systems and hardware
+    Information systems / Business analysis / Process automation /
+    Microsoft Azure (AZ-900) / GitHub OAuth / Cytoscape.js / Raspberry Pi
+    / ATAK
 
 04 CONTACT ---------------------------------------------------------------
 

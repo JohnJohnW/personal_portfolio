@@ -1242,3 +1242,7 @@ canvas {
     animation: none;
   }
 }
+
+/* Education activities share the role detail layout. */
+.language-label { margin-top: 32px; }
+.form button:disabled { opacity: .6; cursor: wait; }

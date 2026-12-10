@@ -93,7 +93,7 @@ short one up with an ordered dither, like an old 1-bit screen.
                an ownership chart, controls being ticked off, detection boxes.
                one short function each, in js/sketches.js.
 
- the chimes    the toolkit, translated into Chinese, hanging off a rail at the
+ the chimes    the bilingual toolkit, hanging as Chinese terms off a rail at the
                foot of the page. each thread is a verlet chain with a character
                per node. the cursor and the wind push them about and they ring.
 
@@ -101,7 +101,7 @@ short one up with an ordered dither, like an old 1-bit screen.
                fourteen attacks, each tried against four setups from no guards
                to the full product, with the two on-chain reverts linked.
 
- the board     deadlines i am watching, counted down in brisbane time like a
+ the board     regulatory dates and guidance targets, counted down in brisbane time like a
                departures board. a date stays up for a few weeks once it has
                passed, then drops off.
 ```
@@ -169,7 +169,7 @@ are ES modules.
  `-- readme/            the pictures on this page and the script that makes them
 ```
 
-All the words live in `js/data.js`. A project's `sketch` names the drawing it
+The structured content and bilingual toolkit live in `js/data.js`; the introduction lives in `index.html`. A project's `sketch` names the drawing it
 gets, so a new project is one entry there and, if you want it, one function in
 `js/sketches.js`.
 

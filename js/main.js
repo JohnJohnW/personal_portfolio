@@ -1,4 +1,4 @@
-import { me, projects, experience, education, certs, toolkit, chimes, horizon } from "./data.js";
+import { me, projects, experience, education, certs, languages, toolkit, chimes, horizon } from "./data.js";
 import { settings, set, watch, mouse, RAMPS } from "./glyph.js";
 import { plate } from "./plate.js";
 import { strands } from "./strands.js";
@@ -7,7 +7,7 @@ import { nameplate } from "./name.js";
 
 const FORM_KEY = "e3f86196-c795-4d77-b6a4-b03183583b4d";
 // how many projects are listed before the rest are asked for; fewer on a phone
-const SHOWN = matchMedia("(max-width: 640px)").matches ? 5 : 8;
+const SHOWN = 5;
 const LINK_NAMES = { live: "Live site", repo: "Source", demo: "Demo", video: "Video", govhack: "GovHack page" };
 const NOISE = "/\\|-_=+*#<>[]";
 
@@ -82,7 +82,7 @@ function role(e) {
 
 function render() {
   const years = projects.map((p) => p.year);
-  $("#projects-note").textContent = `${projects.length} projects, ${Math.min(...years)} to ${Math.max(...years)}. Security and compliance tooling, legal tech and hackathon builds.`;
+  $("#projects-note").textContent = `${projects.length} projects, ${Math.min(...years)} to ${Math.max(...years)}. Five selected projects, followed by the full portfolio.`;
   $("#project-list").innerHTML = projects.map(project).join("");
   for (const li of $$("#project-list .project")) {
     li.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && scramble($(".p-title", li)));
@@ -95,7 +95,7 @@ function render() {
       box.hidden = !open;
       b.setAttribute("aria-expanded", open);
       b.textContent = open ? "Hide the replay" : "Replay the attacks";
-      if (open) (await import("./lab.js")).replay(box, lab, still);
+      if (open) { const mod = await import("./lab.js"); if (!box.hidden) mod.replay(box, lab, still); }
       else box.stop?.();
     });
   }
@@ -104,7 +104,7 @@ function render() {
   if (projects.length > SHOWN) {
     more.textContent = `Show all ${projects.length} projects`;
     more.addEventListener("click", () => {
-      const hidden = $$("#project-list [hidden]");
+      const hidden = $("#project-list > .project[hidden]");
       hidden.forEach((li) => (li.hidden = false));
       more.hidden = true;
       // keep keyboard users where the new entries start
@@ -116,18 +116,21 @@ function render() {
   }
 
   $("#tools").innerHTML = toolkit
-    .map((g) => `<div><dt>${esc(g.group)}</dt><dd>${g.items.map((i) => `<span>${esc(i)}</span>`).join(" ")}</dd></div>`)
+    .map((g) => `<div><dt>${esc(g.group)}</dt><dd>${g.pairs.map(([en, zh]) => `<span title="${esc(zh)}">${esc(en)}</span>`).join(" ")}</dd></div>`)
     .join("");
 
   $("#roles").innerHTML = experience.map(role).join("");
   const phone = matchMedia("(max-width: 640px)");
   const unfold = () => $$(".r-more").forEach((d, i) => (d.open = !phone.matches || i === 0));
   phone.addEventListener("change", unfold);
-  unfold();
 
   $("#education").innerHTML = education
-    .map((e) => `<li class="role"><div><h3>${esc(e.degree)}</h3><p class="r-org">${esc(e.org)}</p><p class="r-when">${esc(e.when)}</p>${e.activities?.length ? `<details class="r-more"><summary>Activities and societies</summary><ul>${e.activities.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></details>` : ""}</div></li>`)
+    .map((e) => `<li class="role"><div><h3>${esc(e.degree)}</h3><p class="r-org">${esc(e.org)}</p><p class="r-when">${esc(e.when)}</p>${e.activities?.length ? `<details class="r-more"><summary>Activities and societies</summary><ul class="r-points">${e.activities.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></details>` : ""}</div></li>`)
     .join("");
+
+  unfold();
+
+  $("#languages").innerHTML = languages.map((l) => `<li class="role"><div><h3>${esc(l.name)}</h3><p class="r-org">${esc(l.level)}</p></div></li>`).join("");
 
   $("#certs").innerHTML = certs
     .map(
@@ -164,7 +167,7 @@ function board() {
       const left =
         h.left > 0
           ? `<b data-scramble>${h.left}</b> ${h.left === 1 ? "day" : "days"}`
-          : `<b>${h.left === 0 ? "today" : "in force"}</b>`;
+          : `<b>${h.left === 0 ? "today" : h.kind === "target" ? "target passed" : "in force"}</b>`;
       return `<li><a href="${h.href}"${ext(h.href)}><span class="h-left">${left}</span><time datetime="${h.when}">${day.format(Date.parse(h.when))}</time><span class="h-what">${esc(h.what)}</span></a></li>`;
     })
     .join("");
@@ -294,6 +297,9 @@ function contact() {
     const body = new URLSearchParams();
     body.append("access_key", FORM_KEY);
     for (const k of ["name", "email", "message"]) body.append(k, fd.get(k) || "");
+    const submit = form.querySelector("button[type=submit]");
+    if (submit.disabled) return;
+    submit.disabled = true;
     status.textContent = "Sending...";
     try {
       const res = await fetch("https://api.web3forms.com/submit", {
@@ -301,12 +307,13 @@ function contact() {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: body.toString(),
       });
-      if (!res.ok) throw new Error(res.status);
+      const result = await res.json();
+      if (!res.ok || result.success !== true) throw new Error("Submission failed");
       form.reset();
       status.textContent = "Sent. Thanks, I will get back to you.";
     } catch {
       status.textContent = `That did not send. Please email ${me.email} instead.`;
-    }
+    } finally { submit.disabled = false; }
   });
 }
 
